@@ -1,6 +1,19 @@
 ﻿---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import profile from '../data/profile.json';
+import { getCollection } from 'astro:content';
+
+const latestProject = (await getCollection('projects')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+)[0];
+
+const latestReview = (await getCollection('reviews')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+)[0];
+
+const latestBook = (await getCollection('books')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+)[0];
 ---
 
 <BaseLayout title="Home">
@@ -22,6 +35,60 @@ import profile from '../data/profile.json';
       <span class="updated">Updated {profile.now.updated}</span>
     </div>
     <p>{profile.now.status}</p>
+  </section>
+
+  <section class="latest-section">
+    <h2 class="section-heading">Latest Highlights</h2>
+
+    <div class="highlights-grid">
+      {latestProject && (
+        <div class="highlight-group">
+          <div class="group-top">
+            <span class="group-label">Latest Project</span>
+            <a href="/projects" class="all-link">All projects →</a>
+          </div>
+          <a href={`/projects/${latestProject.id}`} class="card card-link">
+            <div class="card-top">
+              <h3>{latestProject.data.title}</h3>
+              <span class="badge">{latestProject.data.status}</span>
+            </div>
+            <p class="muted">{latestProject.data.description}</p>
+          </a>
+        </div>
+      )}
+
+      {latestReview && (
+        <div class="highlight-group">
+          <div class="group-top">
+            <span class="group-label">Latest Watch</span>
+            <a href="/reviews" class="all-link">All reviews →</a>
+          </div>
+          <a href={`/reviews/${latestReview.id}`} class="card card-link">
+            <div class="card-top">
+              <h3>{latestReview.data.title} ({latestReview.data.year})</h3>
+              <span class="badge">{latestReview.data.rating} / 10</span>
+            </div>
+            <p class="muted">{latestReview.data.verdict}</p>
+          </a>
+        </div>
+      )}
+
+      {latestBook && (
+        <div class="highlight-group">
+          <div class="group-top">
+            <span class="group-label">Latest Read</span>
+            <a href="/books" class="all-link">All books →</a>
+          </div>
+          <a href={`/books/${latestBook.id}`} class="card card-link">
+            <div class="card-top">
+              <h3>{latestBook.data.title}</h3>
+              <span class="badge">{latestBook.data.rating} / 10</span>
+            </div>
+            <p class="muted">by {latestBook.data.author} — {latestBook.data.verdict}</p>
+          </a>
+        </div>
+      )}
+    </div>
   </section>
 </BaseLayout>
 
@@ -87,6 +154,10 @@ import profile from '../data/profile.json';
     border-color: var(--accent);
   }
 
+  .now-box {
+    margin-bottom: 2.75rem;
+  }
+
   .now-box p {
     color: var(--muted);
     margin-top: 0.65rem;
@@ -116,5 +187,42 @@ import profile from '../data/profile.json';
     margin-left: auto;
     font-size: 0.8rem;
     color: var(--muted);
+  }
+
+  .section-heading {
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+    margin-bottom: 1.25rem;
+  }
+
+  .highlights-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .group-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.45rem;
+  }
+
+  .group-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .all-link {
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  .card-top h3 {
+    font-size: 1.08rem;
+    color: var(--text);
   }
 </style>
