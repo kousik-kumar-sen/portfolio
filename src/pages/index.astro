@@ -9,8 +9,9 @@ import profile from '../data/profile.json';
     <h1>Hi, I'm {profile.name}.</h1>
     <p class="tagline">{profile.tagline}</p>
     <div class="actions">
-      <a href="/about" class="btn-primary">About & Resume</a>
-      <a href={profile.links.github} target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Profile</a>
+      <a href="/about" class="btn-primary">About Me</a>
+      <a href={profile.links.github} target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub</a>
+      <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" class="btn-secondary">LinkedIn</a>
     </div>
   </section>
 
@@ -46,7 +47,7 @@ import profile from '../data/profile.json';
   .tagline {
     color: var(--muted);
     font-size: 1.1rem;
-    max-width: 600px;
+    max-width: 620px;
     margin-bottom: 1.75rem;
   }
 

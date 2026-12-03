@@ -1,37 +1,57 @@
 ﻿{
   "name": "Kousik Kumar Sen",
-  "role": "B.Tech AEIE Student & Tech Enthusiast",
-  "tagline": "Exploring electronics, instrumentation, local AI agents, and clean minimalist software.",
+  "role": "AEIE Student • Tech Enthusiast & Builder • Film & Book Critic",
+  "tagline": "Learning how things work through electronics and emerging tech, building useful projects along the way, and sharing honest reflections on the films and books that stay with me.",
   "location": "Haldia, West Bengal, India",
   "now": {
     "updated": "December 2026",
-    "status": "Building my automated Astro portfolio powered by a local LLM agent, studying 2nd-year electronics & instrumentation, and logging movies and books."
+    "status": "Working on real-life engineering and automation projects, building this Astro portfolio with a local AI workflow, studying 2nd-year AEIE, and reviewing great movies and books."
   },
-  "about": "I am an Applied Electronics and Instrumentation Engineering (AEIE) undergraduate at Haldia Institute of Technology. Outside of circuits and labs, I enjoy building lightweight automation tools, experimenting with local LLMs, customizing Windows desktops, and reviewing movies and books.",
+  "about": "I'm an Applied Electronics and Instrumentation Engineering student at Haldia Institute of Technology who loves figuring out how things work—whether it's an analog circuit, a local AI model, or a well-crafted film. When I'm not in the lab or building real-life projects, I'm usually customizing my setup to match my vibe, exploring privacy-first tools, playing volleyball or cricket, or sharing honest takes on movies and books.",
   "education": [
     {
-      "degree": "B.Tech in Applied Electronics & Instrumentation Engineering (AEIE)",
-      "institution": "Haldia Institute of Technology (HIT)",
-      "period": "2025 – 2029",
-      "details": "Core coursework in Analog & Digital Electronics, C Programming, Sensors, and Numerical Methods."
+      "degree": "B.Tech in Applied Electronics and Instrumentation Engineering (AEIE)",
+      "institution": "Haldia Institute of Technology",
+      "period": "2025 – Present"
+    },
+    {
+      "degree": "Secondary & Higher Secondary",
+      "institution": "Jawahar Navodaya Vidyalaya (JNV), Paschim Medinipur",
+      "period": "Jul 2017 – Apr 2024"
+    },
+    {
+      "degree": "Class 5",
+      "institution": "Panchgeria Netaji Vidyatan",
+      "period": "Jan 2016 – Jun 2017"
+    },
+    {
+      "degree": "Primary Level Study (up to Grade 4)",
+      "institution": "Uttam Maheswar Smriti Sarada Shishu Mandir, Paschim Medinipur",
+      "period": "Up to 2015"
     }
   ],
   "skills": [
-    "C Programming",
-    "Analog & Digital Electronics",
-    "TINA-TI Circuit Simulation",
-    "Astro & Web Basics",
-    "Local LLMs & Automation",
-    "Git & GitHub"
+    "Local LLM Workflows & AI Agents",
+    "Workflow & Task Automation",
+    "Image & Graphic Editing"
   ],
-  "achievements": [
-    {
-      "title": "CS50: Introduction to Computer Science",
-      "year": "2026",
-      "note": "Completed foundational computer science and programming coursework."
-    }
+  "hobbies": [
+    "Exploring movies and web series across different genres and countries",
+    "Listening to versatile music across all kinds of styles",
+    "Playing volleyball and cricket",
+    "Customizing setups and tools to match my vibe",
+    "Spending quality time with family and friends"
+  ],
+  "interests": [
+    "AI & intelligent automation",
+    "Privacy-first apps that make everyday life easier",
+    "Ambitious, hands-on projects",
+    "The filmmaking & movie-making process",
+    "Emerging technologies",
+    "Curiosity-driven physics, math & real-world science"
   ],
   "links": {
-    "github": "https://github.com/kousik-kumar-sen"
+    "github": "https://github.com/kousik-kumar-sen",
+    "linkedin": "https://www.linkedin.com/in/kousik-kumar-sen-1b3694297/"
   }
 }

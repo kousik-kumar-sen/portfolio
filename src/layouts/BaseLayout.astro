@@ -129,6 +129,11 @@ const currentPath = Astro.url.pathname;
         flex-wrap: wrap;
         gap: 0.75rem;
       }
+
+      .footer-links {
+        display: flex;
+        gap: 1.15rem;
+      }
     </style>
   </head>
   <body>
@@ -149,7 +154,10 @@ const currentPath = Astro.url.pathname;
     <footer>
       <div class="container footer-inner">
         <span>© {new Date().getFullYear()} {profile.name}</span>
-        <a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <div class="footer-links">
+          <a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        </div>
       </div>
     </footer>
   </body>

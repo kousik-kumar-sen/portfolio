@@ -20,7 +20,6 @@ import profile from '../data/profile.json';
             <span class="pill">{edu.period}</span>
           </div>
           <p class="sub">{edu.institution}</p>
-          <p class="desc">{edu.details}</p>
         </div>
       ))}
     </div>
@@ -35,18 +34,23 @@ import profile from '../data/profile.json';
     </div>
   </section>
 
-  <section class="block">
-    <h2>Achievements</h2>
-    <div class="stack">
-      {profile.achievements.map((item) => (
-        <div class="card">
-          <div class="row">
-            <h3>{item.title}</h3>
-            <span class="pill">{item.year}</span>
-          </div>
-          <p class="desc">{item.note}</p>
-        </div>
-      ))}
+  <section class="block two-col">
+    <div class="card">
+      <h2>Hobbies</h2>
+      <ul class="clean-list">
+        {profile.hobbies.map((hobby) => (
+          <li>{hobby}</li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Interested In</h2>
+      <ul class="clean-list">
+        {profile.interests.map((interest) => (
+          <li>{interest}</li>
+        ))}
+      </ul>
     </div>
   </section>
 </BaseLayout>
@@ -107,15 +111,9 @@ import profile from '../data/profile.json';
   }
 
   .sub {
-    color: var(--text);
-    font-size: 0.95rem;
-    margin-top: 0.25rem;
-  }
-
-  .desc {
     color: var(--muted);
-    font-size: 0.92rem;
-    margin-top: 0.45rem;
+    font-size: 0.94rem;
+    margin-top: 0.3rem;
   }
 
   .skills {
@@ -131,5 +129,32 @@ import profile from '../data/profile.json';
     padding: 0.4rem 0.85rem;
     border-radius: 8px;
     font-size: 0.9rem;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .clean-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .clean-list li {
+    color: var(--muted);
+    font-size: 0.94rem;
+    padding-left: 1rem;
+    position: relative;
+  }
+
+  .clean-list li::before {
+    content: "•";
+    color: var(--accent);
+    position: absolute;
+    left: 0;
   }
 </style>
