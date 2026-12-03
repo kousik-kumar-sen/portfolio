@@ -1,0 +1,38 @@
+﻿---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={entry.data.title}>
+  <a href="/projects" class="back-link">← Back to Projects</a>
+
+  <div class="card-top">
+    <h1>{entry.data.title}</h1>
+    <span class="badge">{entry.data.status}</span>
+  </div>
+  <p class="muted">{entry.data.description}</p>
+
+  <div class="tags">
+    {entry.data.tags.map((tag) => (
+      <span class="tag">{tag}</span>
+    ))}
+    {entry.data.repo && (
+      <a href={entry.data.repo} target="_blank" rel="noopener noreferrer" class="tag">GitHub Repo ↗</a>
+    )}
+  </div>
+
+  <article class="prose">
+    <Content />
+  </article>
+</BaseLayout>

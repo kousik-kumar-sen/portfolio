@@ -1,0 +1,32 @@
+﻿---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<BaseLayout title="Projects">
+  <div class="page-head">
+    <h1>Projects</h1>
+    <p>Hardware builds, local AI tools, and practical experiments.</p>
+  </div>
+
+  <div class="list-stack">
+    {projects.map((project) => (
+      <a href={`/projects/${project.id}`} class="card card-link">
+        <div class="card-top">
+          <h2>{project.data.title}</h2>
+          <span class="badge">{project.data.status}</span>
+        </div>
+        <p class="muted">{project.data.description}</p>
+        <div class="tags">
+          {project.data.tags.map((tag) => (
+            <span class="tag">{tag}</span>
+          ))}
+        </div>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

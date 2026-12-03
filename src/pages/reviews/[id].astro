@@ -1,0 +1,36 @@
+﻿---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const reviews = await getCollection('reviews');
+  return reviews.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={entry.data.title}>
+  <a href="/reviews" class="back-link">← Back to Reviews</a>
+
+  <div class="card-top">
+    <h1>{entry.data.title} ({entry.data.year})</h1>
+    <span class="badge">{entry.data.rating} / 10</span>
+  </div>
+  <p class="muted">{entry.data.verdict}</p>
+
+  <div class="tags">
+    <span class="tag">{entry.data.type}</span>
+    {entry.data.genre.map((g) => (
+      <span class="tag">{g}</span>
+    ))}
+  </div>
+
+  <article class="prose">
+    <Content />
+  </article>
+</BaseLayout>
