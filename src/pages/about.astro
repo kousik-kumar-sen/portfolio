@@ -1,0 +1,135 @@
+﻿---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import profile from '../data/profile.json';
+---
+
+<BaseLayout title="About">
+  <section class="block">
+    <h1>About Me</h1>
+    <p class="lead">{profile.about}</p>
+    <p class="location">Based in {profile.location}</p>
+  </section>
+
+  <section class="block">
+    <h2>Education</h2>
+    <div class="stack">
+      {profile.education.map((edu) => (
+        <div class="card">
+          <div class="row">
+            <h3>{edu.degree}</h3>
+            <span class="pill">{edu.period}</span>
+          </div>
+          <p class="sub">{edu.institution}</p>
+          <p class="desc">{edu.details}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Skills & Tools</h2>
+    <div class="skills">
+      {profile.skills.map((skill) => (
+        <span class="skill-tag">{skill}</span>
+      ))}
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Achievements</h2>
+    <div class="stack">
+      {profile.achievements.map((item) => (
+        <div class="card">
+          <div class="row">
+            <h3>{item.title}</h3>
+            <span class="pill">{item.year}</span>
+          </div>
+          <p class="desc">{item.note}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .block {
+    margin-bottom: 2.5rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+
+  h3 {
+    font-size: 1.02rem;
+    font-weight: 600;
+  }
+
+  .lead {
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .location {
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    font-size: 0.8rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+  }
+
+  .sub {
+    color: var(--text);
+    font-size: 0.95rem;
+    margin-top: 0.25rem;
+  }
+
+  .desc {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-top: 0.45rem;
+  }
+
+  .skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .skill-tag {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.4rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+</style>

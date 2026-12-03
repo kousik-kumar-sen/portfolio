@@ -1,0 +1,37 @@
+﻿{
+  "name": "Kousik Kumar Sen",
+  "role": "B.Tech AEIE Student & Tech Enthusiast",
+  "tagline": "Exploring electronics, instrumentation, local AI agents, and clean minimalist software.",
+  "location": "Haldia, West Bengal, India",
+  "now": {
+    "updated": "December 2026",
+    "status": "Building my automated Astro portfolio powered by a local LLM agent, studying 2nd-year electronics & instrumentation, and logging movies and books."
+  },
+  "about": "I am an Applied Electronics and Instrumentation Engineering (AEIE) undergraduate at Haldia Institute of Technology. Outside of circuits and labs, I enjoy building lightweight automation tools, experimenting with local LLMs, customizing Windows desktops, and reviewing movies and books.",
+  "education": [
+    {
+      "degree": "B.Tech in Applied Electronics & Instrumentation Engineering (AEIE)",
+      "institution": "Haldia Institute of Technology (HIT)",
+      "period": "2025 – 2029",
+      "details": "Core coursework in Analog & Digital Electronics, C Programming, Sensors, and Numerical Methods."
+    }
+  ],
+  "skills": [
+    "C Programming",
+    "Analog & Digital Electronics",
+    "TINA-TI Circuit Simulation",
+    "Astro & Web Basics",
+    "Local LLMs & Automation",
+    "Git & GitHub"
+  ],
+  "achievements": [
+    {
+      "title": "CS50: Introduction to Computer Science",
+      "year": "2026",
+      "note": "Completed foundational computer science and programming coursework."
+    }
+  ],
+  "links": {
+    "github": "https://github.com/kousik-kumar-sen"
+  }
+}
