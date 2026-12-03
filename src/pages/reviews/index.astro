@@ -1,0 +1,33 @@
+﻿---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const reviews = (await getCollection('reviews')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<BaseLayout title="Reviews">
+  <div class="page-head">
+    <h1>Movies & Web Series</h1>
+    <p>Honest takes on films and series across genres and countries.</p>
+  </div>
+
+  <div class="list-stack">
+    {reviews.map((review) => (
+      <a href={`/reviews/${review.id}`} class="card card-link">
+        <div class="card-top">
+          <h2>{review.data.title} ({review.data.year})</h2>
+          <span class="badge">{review.data.rating} / 10</span>
+        </div>
+        <p class="muted">{review.data.verdict}</p>
+        <div class="tags">
+          <span class="tag">{review.data.type}</span>
+          {review.data.genre.map((g) => (
+            <span class="tag">{g}</span>
+          ))}
+        </div>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

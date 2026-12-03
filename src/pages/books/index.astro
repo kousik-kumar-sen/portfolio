@@ -1,0 +1,28 @@
+﻿---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const books = (await getCollection('books')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<BaseLayout title="Books">
+  <div class="page-head">
+    <h1>Books</h1>
+    <p>Reflections and takeaways from the books that stay with me.</p>
+  </div>
+
+  <div class="list-stack">
+    {books.map((book) => (
+      <a href={`/books/${book.id}`} class="card card-link">
+        <div class="card-top">
+          <h2>{book.data.title}</h2>
+          <span class="badge">{book.data.rating} / 10</span>
+        </div>
+        <p class="muted">by {book.data.author}</p>
+        <p class="muted" style="margin-top: 0.45rem;">{book.data.verdict}</p>
+      </a>
+    ))}
+  </div>
+</BaseLayout>
