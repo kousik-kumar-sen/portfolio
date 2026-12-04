@@ -26,6 +26,14 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
     <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" type="application/rss+xml" title={`${profile.name} RSS Feed`} href="/rss.xml" />
 
+    <!-- Typography: Plus Jakarta Sans + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
     <!-- Open Graph / Social Link Previews -->
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={pageTitle} />
@@ -47,6 +55,8 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
         --muted: #94a3b8;
         --accent: #7aa2f7;
         --accent-soft: rgba(122, 162, 247, 0.12);
+        --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       }
 
       * {
@@ -58,11 +68,30 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
       body {
         background-color: var(--bg);
         color: var(--text);
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-family: var(--font-sans);
+        font-size: 16px;
         line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-sans);
+        letter-spacing: -0.025em;
+        line-height: 1.25;
       }
 
       a {
@@ -106,10 +135,11 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
       }
 
       .brand {
-        font-weight: 700;
+        font-family: var(--font-sans);
+        font-weight: 800;
         font-size: 1.1rem;
         color: var(--text);
-        letter-spacing: -0.02em;
+        letter-spacing: -0.03em;
       }
 
       .brand:hover {
@@ -125,8 +155,9 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
 
       nav a {
         color: var(--muted);
-        font-size: 0.95rem;
+        font-size: 0.94rem;
         font-weight: 500;
+        letter-spacing: -0.01em;
       }
 
       nav a:hover,
@@ -167,8 +198,9 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
       }
 
       .page-head h1 {
-        font-size: 2.15rem;
-        letter-spacing: -0.02em;
+        font-size: 2.2rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
         margin-bottom: 0.45rem;
       }
 
@@ -194,14 +226,18 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
 
       .card-top h2 {
         font-size: 1.15rem;
+        font-weight: 700;
         color: var(--text);
       }
 
       .badge {
-        font-size: 0.8rem;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.76rem;
+        letter-spacing: -0.01em;
         color: var(--accent);
         background: var(--accent-soft);
-        padding: 0.2rem 0.6rem;
+        padding: 0.22rem 0.62rem;
         border-radius: 999px;
         font-weight: 500;
         white-space: nowrap;
@@ -221,17 +257,20 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
       }
 
       .tag {
-        font-size: 0.8rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        letter-spacing: -0.01em;
         color: var(--muted);
         border: 1px solid var(--border);
-        padding: 0.15rem 0.55rem;
+        padding: 0.18rem 0.55rem;
         border-radius: 6px;
       }
 
       .back-link {
         display: inline-block;
         margin-bottom: 1.5rem;
-        font-size: 0.9rem;
+        font-family: var(--font-mono);
+        font-size: 0.84rem;
         color: var(--muted);
       }
 
@@ -243,14 +282,54 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 0.5rem;
-        font-size: 0.85rem;
+        gap: 0.55rem;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.8rem;
         color: var(--muted);
-        margin: 0.35rem 0 0.75rem;
+        margin: 0.4rem 0 0.85rem;
       }
 
       .meta-dot {
         opacity: 0.5;
+      }
+
+      /* Monospace Metadata & Controls Across Pages */
+      .eyebrow,
+      .now-updated,
+      .col-header,
+      .results-count,
+      .filter-pill,
+      .filter-select {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .eyebrow {
+        font-size: 0.82rem;
+        letter-spacing: 0.01em;
+      }
+
+      .now-updated {
+        font-size: 0.75rem;
+      }
+
+      .col-header {
+        font-size: 0.74rem;
+        letter-spacing: 0.06em;
+      }
+
+      .col-header a {
+        font-family: var(--font-sans);
+      }
+
+      .filter-pill,
+      .filter-select {
+        font-size: 0.8rem;
+      }
+
+      .results-count {
+        font-size: 0.78rem;
       }
 
       .prose {
@@ -259,13 +338,15 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
       }
 
       .prose h2 {
-        font-size: 1.3rem;
+        font-size: 1.32rem;
+        font-weight: 700;
         margin: 1.75rem 0 0.65rem;
         color: var(--text);
       }
 
       .prose h3 {
         font-size: 1.08rem;
+        font-weight: 600;
         margin: 1.35rem 0 0.5rem;
       }
 
@@ -287,14 +368,20 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
 
       .prose strong {
         color: var(--text);
+        font-weight: 600;
+      }
+
+      .prose code,
+      .prose pre {
+        font-family: var(--font-mono);
       }
 
       .prose code {
         background: var(--surface);
         border: 1px solid var(--border);
-        padding: 0.1rem 0.35rem;
+        padding: 0.12rem 0.38rem;
         border-radius: 5px;
-        font-size: 0.88rem;
+        font-size: 0.85rem;
         color: var(--accent);
       }
 
@@ -330,9 +417,10 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
       }
 
       .post-nav-label {
-        font-size: 0.78rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
         color: var(--accent);
-        font-weight: 600;
+        font-weight: 500;
       }
 
       .post-nav-title {
