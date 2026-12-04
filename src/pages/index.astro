@@ -1,90 +1,121 @@
 ﻿---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import profile from '../data/profile.json';
 import { getCollection } from 'astro:content';
+import profile from '../data/profile.json';
 
-const latestProject = (await getCollection('projects')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-)[0];
+const [projects, reviews, books] = await Promise.all([
+  getCollection('projects'),
+  getCollection('reviews'),
+  getCollection('books'),
+]);
 
-const latestReview = (await getCollection('reviews')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-)[0];
+const latestProject = projects.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
+const latestReview = reviews.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
+const latestBook = books.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
 
-const latestBook = (await getCollection('books')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-)[0];
+const nowData = (profile as Record<string, any>).now;
+const nowText =
+  typeof nowData === 'string'
+    ? nowData
+    : (nowData?.text ??
+      nowData?.description ??
+      'Working on real-life engineering and automation projects, building this Astro portfolio with a local AI workflow, studying 2nd-year AEIE, and reviewing great movies and books.');
+const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.updated : 'December 2026';
 ---
 
 <BaseLayout title="Home">
-  <section class="hero">
-    <p class="eyebrow">{profile.role}</p>
-    <h1>Hi, I'm {profile.name}.</h1>
-    <p class="tagline">{profile.tagline}</p>
-    <div class="actions">
-      <a href="/about" class="btn-primary">About Me</a>
-      <a href={profile.links.github} target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub</a>
-      <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" class="btn-secondary">LinkedIn</a>
+  <section class="hero-grid">
+    <div class="hero-intro">
+      <p class="eyebrow">{profile.role}</p>
+      <h1>Hi, I'm {profile.name}.</h1>
+      <p class="hero-sub">{profile.tagline}</p>
+      <div class="hero-actions">
+        <a href="/about" class="btn btn-primary">About Me</a>
+        <a href={profile.links.github} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">GitHub</a>
+        <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">LinkedIn</a>
+      </div>
+    </div>
+
+    <div class="card now-card">
+      <div class="now-head">
+        <span class="now-title">
+          <span class="status-dot"></span>
+          What I'm Doing Now
+        </span>
+        <span class="now-updated">Updated {nowUpdated}</span>
+      </div>
+      <p class="muted">{nowText}</p>
     </div>
   </section>
 
-  <section class="card now-box">
-    <div class="now-header">
-      <span class="dot"></span>
-      <h2>What I'm Doing Now</h2>
-      <span class="updated">Updated {profile.now.updated}</span>
-    </div>
-    <p>{profile.now.status}</p>
-  </section>
-
-  <section class="latest-section">
+  <section class="highlights-section">
     <h2 class="section-heading">Latest Highlights</h2>
 
     <div class="highlights-grid">
       {latestProject && (
-        <div class="highlight-group">
-          <div class="group-top">
-            <span class="group-label">Latest Project</span>
-            <a href="/projects" class="all-link">All projects →</a>
+        <div class="highlight-col">
+          <div class="col-header">
+            <span>LATEST PROJECT</span>
+            <a href="/projects">All projects →</a>
           </div>
           <a href={`/projects/${latestProject.id}`} class="card card-link">
-            <div class="card-top">
-              <h3>{latestProject.data.title}</h3>
-              <span class="badge">{latestProject.data.status}</span>
+            <div>
+              <div class="card-top">
+                <h2>{latestProject.data.title}</h2>
+                <span class="badge">{latestProject.data.status}</span>
+              </div>
+              <p class="muted">{latestProject.data.description}</p>
             </div>
-            <p class="muted">{latestProject.data.description}</p>
+            <div class="tags">
+              {latestProject.data.tags.slice(0, 3).map((tag) => (
+                <span class="tag">{tag}</span>
+              ))}
+            </div>
           </a>
         </div>
       )}
 
       {latestReview && (
-        <div class="highlight-group">
-          <div class="group-top">
-            <span class="group-label">Latest Watch</span>
-            <a href="/reviews" class="all-link">All reviews →</a>
+        <div class="highlight-col">
+          <div class="col-header">
+            <span>LATEST WATCH</span>
+            <a href="/reviews">All reviews →</a>
           </div>
           <a href={`/reviews/${latestReview.id}`} class="card card-link">
-            <div class="card-top">
-              <h3>{latestReview.data.title} ({latestReview.data.year})</h3>
-              <span class="badge">{latestReview.data.rating} / 10</span>
+            <div>
+              <div class="card-top">
+                <h2>{latestReview.data.title} ({latestReview.data.year})</h2>
+                <span class="badge">{latestReview.data.rating} / 10</span>
+              </div>
+              <p class="muted">{latestReview.data.verdict}</p>
             </div>
-            <p class="muted">{latestReview.data.verdict}</p>
+            <div class="tags">
+              <span class="tag">{latestReview.data.type}</span>
+              {latestReview.data.genre.slice(0, 2).map((g) => (
+                <span class="tag">{g}</span>
+              ))}
+            </div>
           </a>
         </div>
       )}
 
       {latestBook && (
-        <div class="highlight-group">
-          <div class="group-top">
-            <span class="group-label">Latest Read</span>
-            <a href="/books" class="all-link">All books →</a>
+        <div class="highlight-col">
+          <div class="col-header">
+            <span>LATEST READ</span>
+            <a href="/books">All books →</a>
           </div>
           <a href={`/books/${latestBook.id}`} class="card card-link">
-            <div class="card-top">
-              <h3>{latestBook.data.title}</h3>
-              <span class="badge">{latestBook.data.rating} / 10</span>
+            <div>
+              <div class="card-top">
+                <h2>{latestBook.data.title}</h2>
+                <span class="badge">{latestBook.data.rating} / 10</span>
+              </div>
+              <p class="muted">{latestBook.data.verdict}</p>
             </div>
-            <p class="muted">by {latestBook.data.author} — {latestBook.data.verdict}</p>
+            <div class="tags">
+              <span class="tag">by {latestBook.data.author}</span>
+            </div>
           </a>
         </div>
       )}
@@ -93,54 +124,70 @@ const latestBook = (await getCollection('books')).sort(
 </BaseLayout>
 
 <style>
-  .hero {
-    margin-bottom: 2.5rem;
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 2.25rem;
+    align-items: center;
+    margin-bottom: 3.75rem;
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
   }
 
   .eyebrow {
     color: var(--accent);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.65rem;
   }
 
-  h1 {
-    font-size: clamp(2rem, 5vw, 2.75rem);
+  .hero-intro h1 {
+    font-size: clamp(2.1rem, 4vw, 2.9rem);
     line-height: 1.15;
     letter-spacing: -0.03em;
     margin-bottom: 1rem;
   }
 
-  .tagline {
+  .hero-sub {
     color: var(--muted);
-    font-size: 1.1rem;
-    max-width: 620px;
-    margin-bottom: 1.75rem;
+    font-size: 1.03rem;
+    max-width: 56ch;
+    margin-bottom: 1.65rem;
   }
 
-  .actions {
+  .hero-actions {
     display: flex;
-    gap: 0.85rem;
     flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
-  .btn-primary,
-  .btn-secondary {
-    padding: 0.65rem 1.15rem;
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.58rem 1.15rem;
     border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: 500;
-    display: inline-block;
+    font-size: 0.92rem;
+    font-weight: 600;
+    transition: transform 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .btn:hover {
+    text-decoration: none;
+    transform: translateY(-1px);
   }
 
   .btn-primary {
     background: var(--accent);
-    color: #0f1117;
+    color: #0b0e14;
   }
 
   .btn-primary:hover {
-    text-decoration: none;
-    opacity: 0.9;
+    opacity: 0.92;
   }
 
   .btn-secondary {
@@ -150,79 +197,78 @@ const latestBook = (await getCollection('books')).sort(
   }
 
   .btn-secondary:hover {
-    text-decoration: none;
     border-color: var(--accent);
   }
 
-  .now-box {
-    margin-bottom: 2.75rem;
-  }
-
-  .now-box p {
-    color: var(--muted);
-    margin-top: 0.65rem;
-  }
-
-  .now-header {
+  .now-card {
     display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .now-head {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.75rem;
     flex-wrap: wrap;
   }
 
-  .now-header h2 {
-    font-size: 1.05rem;
-    font-weight: 600;
+  .now-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--text);
   }
 
-  .dot {
+  .status-dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
     background: #4ade80;
-    box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.55);
   }
 
-  .updated {
-    margin-left: auto;
+  .now-updated {
     font-size: 0.8rem;
     color: var(--muted);
   }
 
   .section-heading {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
     letter-spacing: -0.01em;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.35rem;
   }
 
   .highlights-grid {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
     gap: 1.35rem;
+    align-items: stretch;
   }
 
-  .group-top {
+  .highlight-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .col-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.45rem;
-  }
-
-  .group-label {
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     color: var(--muted);
   }
 
-  .all-link {
+  .col-header a {
+    text-transform: none;
+    letter-spacing: normal;
     font-size: 0.85rem;
-    color: var(--accent);
-  }
-
-  .card-top h3 {
-    font-size: 1.08rem;
-    color: var(--text);
+    font-weight: 500;
   }
 </style>
