@@ -23,7 +23,7 @@ const formattedDate = formatDate(entry.data.date);
 const readingTime = getReadingTime(entry.body);
 ---
 
-<BaseLayout title={entry.data.title}>
+<BaseLayout title={`${entry.data.title} by ${entry.data.author} — ${entry.data.rating}/10`} description={entry.data.verdict} type="article">
   <a href="/books" class="back-link">← Back to Books</a>
 
   <div class="card-top">
@@ -62,3 +62,4 @@ const readingTime = getReadingTime(entry.body);
     </nav>
   )}
 </BaseLayout>
+
