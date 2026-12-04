@@ -1,17 +1,26 @@
 ﻿---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { formatDate, getReadingTime } from '../../utils/format';
 
 export async function getStaticPaths() {
-  const reviews = await getCollection('reviews');
-  return reviews.map((entry) => ({
+  const reviews = (await getCollection('reviews')).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  );
+  return reviews.map((entry, index) => ({
     params: { id: entry.id },
-    props: { entry },
+    props: {
+      entry,
+      prev: index > 0 ? reviews[index - 1] : null,
+      next: index < reviews.length - 1 ? reviews[index + 1] : null,
+    },
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props;
 const { Content } = await render(entry);
+const formattedDate = formatDate(entry.data.date);
+const readingTime = getReadingTime(entry.body);
 ---
 
 <BaseLayout title={entry.data.title}>
@@ -21,6 +30,13 @@ const { Content } = await render(entry);
     <h1>{entry.data.title} ({entry.data.year})</h1>
     <span class="badge">{entry.data.rating} / 10</span>
   </div>
+
+  <div class="meta-row">
+    <time datetime={entry.data.date.toISOString()}>{formattedDate}</time>
+    <span class="meta-dot">•</span>
+    <span>{readingTime}</span>
+  </div>
+
   <p class="muted">{entry.data.verdict}</p>
 
   <div class="tags">
@@ -33,4 +49,23 @@ const { Content } = await render(entry);
   <article class="prose">
     <Content />
   </article>
+
+  {(prev || next) && (
+    <nav class="post-nav" aria-label="Review navigation">
+      {prev ? (
+        <a href={`/reviews/${prev.id}`} class="post-nav-card prev">
+          <span class="post-nav-label">← Newer Review</span>
+          <span class="post-nav-title">{prev.data.title} ({prev.data.year})</span>
+        </a>
+      ) : (
+        <div></div>
+      )}
+      {next && (
+        <a href={`/reviews/${next.id}`} class="post-nav-card next">
+          <span class="post-nav-label">Older Review →</span>
+          <span class="post-nav-title">{next.data.title} ({next.data.year})</span>
+        </a>
+      )}
+    </nav>
+  )}
 </BaseLayout>

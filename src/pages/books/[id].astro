@@ -1,17 +1,26 @@
 ﻿---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { formatDate, getReadingTime } from '../../utils/format';
 
 export async function getStaticPaths() {
-  const books = await getCollection('books');
-  return books.map((entry) => ({
+  const books = (await getCollection('books')).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  );
+  return books.map((entry, index) => ({
     params: { id: entry.id },
-    props: { entry },
+    props: {
+      entry,
+      prev: index > 0 ? books[index - 1] : null,
+      next: index < books.length - 1 ? books[index + 1] : null,
+    },
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props;
 const { Content } = await render(entry);
+const formattedDate = formatDate(entry.data.date);
+const readingTime = getReadingTime(entry.body);
 ---
 
 <BaseLayout title={entry.data.title}>
@@ -21,9 +30,35 @@ const { Content } = await render(entry);
     <h1>{entry.data.title}</h1>
     <span class="badge">{entry.data.rating} / 10</span>
   </div>
+
+  <div class="meta-row">
+    <time datetime={entry.data.date.toISOString()}>{formattedDate}</time>
+    <span class="meta-dot">•</span>
+    <span>{readingTime}</span>
+  </div>
+
   <p class="muted">by {entry.data.author} — {entry.data.verdict}</p>
 
   <article class="prose">
     <Content />
   </article>
+
+  {(prev || next) && (
+    <nav class="post-nav" aria-label="Book navigation">
+      {prev ? (
+        <a href={`/books/${prev.id}`} class="post-nav-card prev">
+          <span class="post-nav-label">← Newer Book</span>
+          <span class="post-nav-title">{prev.data.title}</span>
+        </a>
+      ) : (
+        <div></div>
+      )}
+      {next && (
+        <a href={`/books/${next.id}`} class="post-nav-card next">
+          <span class="post-nav-label">Older Book →</span>
+          <span class="post-nav-title">{next.data.title}</span>
+        </a>
+      )}
+    </nav>
+  )}
 </BaseLayout>

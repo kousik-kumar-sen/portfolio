@@ -1,17 +1,26 @@
 ﻿---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { formatDate, getReadingTime } from '../../utils/format';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
-  return projects.map((entry) => ({
+  const projects = (await getCollection('projects')).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  );
+  return projects.map((entry, index) => ({
     params: { id: entry.id },
-    props: { entry },
+    props: {
+      entry,
+      prev: index > 0 ? projects[index - 1] : null,
+      next: index < projects.length - 1 ? projects[index + 1] : null,
+    },
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props;
 const { Content } = await render(entry);
+const formattedDate = formatDate(entry.data.date);
+const readingTime = getReadingTime(entry.body);
 ---
 
 <BaseLayout title={entry.data.title}>
@@ -21,6 +30,13 @@ const { Content } = await render(entry);
     <h1>{entry.data.title}</h1>
     <span class="badge">{entry.data.status}</span>
   </div>
+
+  <div class="meta-row">
+    <time datetime={entry.data.date.toISOString()}>{formattedDate}</time>
+    <span class="meta-dot">•</span>
+    <span>{readingTime}</span>
+  </div>
+
   <p class="muted">{entry.data.description}</p>
 
   <div class="tags">
@@ -35,4 +51,23 @@ const { Content } = await render(entry);
   <article class="prose">
     <Content />
   </article>
+
+  {(prev || next) && (
+    <nav class="post-nav" aria-label="Project navigation">
+      {prev ? (
+        <a href={`/projects/${prev.id}`} class="post-nav-card prev">
+          <span class="post-nav-label">← Newer Project</span>
+          <span class="post-nav-title">{prev.data.title}</span>
+        </a>
+      ) : (
+        <div></div>
+      )}
+      {next && (
+        <a href={`/projects/${next.id}`} class="post-nav-card next">
+          <span class="post-nav-label">Older Project →</span>
+          <span class="post-nav-title">{next.data.title}</span>
+        </a>
+      )}
+    </nav>
+  )}
 </BaseLayout>
