@@ -5,6 +5,7 @@ import { z } from 'astro/zod';
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
+    cover: z.string().optional(),
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
@@ -17,6 +18,7 @@ const projects = defineCollection({
 const reviews = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/reviews' }),
   schema: z.object({
+    cover: z.string().optional(),
     title: z.string(),
     type: z.enum(['Movie', 'Web Series']),
     year: z.number(),
@@ -30,6 +32,7 @@ const reviews = defineCollection({
 const books = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/books' }),
   schema: z.object({
+    cover: z.string().optional(),
     title: z.string(),
     author: z.string(),
     rating: z.number().min(1).max(10),
@@ -39,3 +42,4 @@ const books = defineCollection({
 });
 
 export const collections = { projects, reviews, books };
+

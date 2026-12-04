@@ -56,6 +56,9 @@ const hasIdeas = projects.some((p) => p.data.status === 'Idea');
         data-tags={project.data.tags.join('|').toLowerCase()}
       >
         <div>
+          {project.data.cover && (
+            <img src={project.data.cover} alt={project.data.title} class="card-cover" loading="lazy" />
+          )}
           <div class="card-top">
             <h2>{project.data.title}</h2>
             <span class={getStatusBadgeClass(project.data.status)}>

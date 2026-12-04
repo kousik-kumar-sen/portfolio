@@ -5,12 +5,14 @@ interface Props {
   title: string;
   description?: string;
   type?: 'website' | 'article';
+  image?: string;
 }
 
-const { title, description, type = 'website' } = Astro.props;
+const { title, description, type = 'website', image } = Astro.props;
 const currentPath = Astro.url.pathname;
 const siteUrl = 'https://portfolio.kousikkumersen.workers.dev';
 const canonicalUrl = new URL(currentPath, siteUrl).toString();
+const ogImage = image ? new URL(image, siteUrl).toString() : undefined;
 const metaDescription = description ?? profile.tagline;
 const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${title} | ${profile.name}`;
 ---
@@ -40,11 +42,13 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
     <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:type" content={type} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
 
     <!-- Twitter / X Card -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={metaDescription} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
 
     <style is:global>
       :root {
@@ -269,6 +273,87 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
         border-color: var(--border-hover);
         box-shadow: var(--card-shadow-hover);
         transform: translateY(-3px);
+      }
+
+      /* Project Landscape Cover & Poster Thumbnails */
+      .card-cover {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        margin-bottom: 1rem;
+        background: #0d1117;
+        display: block;
+      }
+
+      .poster-card-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .poster-thumb {
+        width: 74px;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #0d1117;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      }
+
+      .poster-card-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .detail-banner {
+        width: 100%;
+        max-width: 820px;
+        max-height: 430px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        box-shadow: var(--card-shadow);
+        margin-top: 1.5rem;
+        background: #0d1117;
+        display: block;
+      }
+
+      .detail-poster-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 1.65rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .detail-poster {
+        width: 155px;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        border-radius: 11px;
+        border: 1px solid var(--border);
+        box-shadow: var(--card-shadow);
+        background: #0d1117;
+        flex-shrink: 0;
+      }
+
+      .detail-header-body {
+        flex: 1;
+        min-width: 0;
+      }
+
+      @media (max-width: 560px) {
+        .detail-poster-header {
+          flex-direction: column;
+          gap: 1.15rem;
+        }
+
+        .detail-poster {
+          width: 135px;
+        }
       }
 
       .page-head {

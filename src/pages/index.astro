@@ -75,6 +75,9 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
           </div>
           <a href={`/projects/${latestProject.id}`} class="card card-link">
             <div>
+              {latestProject.data.cover && (
+                <img src={latestProject.data.cover} alt={latestProject.data.title} class="card-cover" loading="lazy" />
+              )}
               <div class="card-top">
                 <h2>{latestProject.data.title}</h2>
                 <span class={getStatusBadgeClass(latestProject.data.status)}>
@@ -103,15 +106,20 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
             <a href="/reviews">All reviews →</a>
           </div>
           <a href={`/reviews/${latestReview.id}`} class="card card-link">
-            <div>
-              <div class="card-top">
-                <h2>{latestReview.data.title} ({latestReview.data.year})</h2>
-                <span class={getRatingBadgeClass(latestReview.data.rating)}>
-                  <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                  {latestReview.data.rating} / 10
-                </span>
+            <div class={latestReview.data.cover ? 'poster-card-row' : ''}>
+              {latestReview.data.cover && (
+                <img src={latestReview.data.cover} alt={`${latestReview.data.title} poster`} class="poster-thumb" loading="lazy" />
+              )}
+              <div class="poster-card-info">
+                <div class="card-top">
+                  <h2>{latestReview.data.title} ({latestReview.data.year})</h2>
+                  <span class={getRatingBadgeClass(latestReview.data.rating)}>
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    {latestReview.data.rating} / 10
+                  </span>
+                </div>
+                <p class="muted">{latestReview.data.verdict}</p>
               </div>
-              <p class="muted">{latestReview.data.verdict}</p>
             </div>
             <div class="tags">
               <span class="tag">{latestReview.data.type}</span>
@@ -133,15 +141,20 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
             <a href="/books">All books →</a>
           </div>
           <a href={`/books/${latestBook.id}`} class="card card-link">
-            <div>
-              <div class="card-top">
-                <h2>{latestBook.data.title}</h2>
-                <span class={getRatingBadgeClass(latestBook.data.rating)}>
-                  <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                  {latestBook.data.rating} / 10
-                </span>
+            <div class={latestBook.data.cover ? 'poster-card-row' : ''}>
+              {latestBook.data.cover && (
+                <img src={latestBook.data.cover} alt={`${latestBook.data.title} cover`} class="poster-thumb" loading="lazy" />
+              )}
+              <div class="poster-card-info">
+                <div class="card-top">
+                  <h2>{latestBook.data.title}</h2>
+                  <span class={getRatingBadgeClass(latestBook.data.rating)}>
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    {latestBook.data.rating} / 10
+                  </span>
+                </div>
+                <p class="muted">{latestBook.data.verdict}</p>
               </div>
-              <p class="muted">{latestBook.data.verdict}</p>
             </div>
             <div class="tags">
               <span class="tag">by {latestBook.data.author}</span>
