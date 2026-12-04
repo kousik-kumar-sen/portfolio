@@ -5,6 +5,8 @@ import { getCollection } from 'astro:content';
 const reviews = (await getCollection('reviews')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
+
+const allGenres = [...new Set(reviews.flatMap((r) => r.data.genre))].sort();
 ---
 
 <BaseLayout title="Reviews">
@@ -13,9 +15,42 @@ const reviews = (await getCollection('reviews')).sort(
     <p>Honest takes on films and series across genres and countries.</p>
   </div>
 
-  <div class="list-stack">
+  <div class="filter-bar">
+    <div class="filter-pills" role="group" aria-label="Filter by media type">
+      <button type="button" class="filter-pill active" data-type="All">All</button>
+      <button type="button" class="filter-pill" data-type="Movie">Movies</button>
+      <button type="button" class="filter-pill" data-type="Web Series">Web Series</button>
+    </div>
+
+    <div class="filter-controls">
+      <select id="genre-filter" class="filter-select" aria-label="Filter by genre">
+        <option value="all">All Genres</option>
+        {allGenres.map((genre) => (
+          <option value={genre.toLowerCase()}>{genre}</option>
+        ))}
+      </select>
+
+      <select id="sort-filter" class="filter-select" aria-label="Sort reviews">
+        <option value="newest">Newest First</option>
+        <option value="rating">Highest Rated</option>
+        <option value="year">Release Year</option>
+      </select>
+    </div>
+  </div>
+
+  <p id="results-count" class="results-count">Showing {reviews.length} of {reviews.length}</p>
+
+  <div id="reviews-list" class="list-stack">
     {reviews.map((review) => (
-      <a href={`/reviews/${review.id}`} class="card card-link">
+      <a
+        href={`/reviews/${review.id}`}
+        class="card card-link review-card"
+        data-type={review.data.type}
+        data-rating={review.data.rating}
+        data-year={review.data.year}
+        data-date={review.data.date.valueOf()}
+        data-genres={review.data.genre.join('|').toLowerCase()}
+      >
         <div class="card-top">
           <h2>{review.data.title} ({review.data.year})</h2>
           <span class="badge">{review.data.rating} / 10</span>
@@ -30,4 +65,139 @@ const reviews = (await getCollection('reviews')).sort(
       </a>
     ))}
   </div>
+
+  <div id="empty-state" class="card empty-state" style="display: none;">
+    No reviews match this filter combination.
+  </div>
 </BaseLayout>
+
+<script is:inline>
+  const list = document.getElementById('reviews-list');
+  const cards = Array.from(list.querySelectorAll('.review-card'));
+  const pills = Array.from(document.querySelectorAll('.filter-pill'));
+  const genreSelect = document.getElementById('genre-filter');
+  const sortSelect = document.getElementById('sort-filter');
+  const countLabel = document.getElementById('results-count');
+  const emptyMsg = document.getElementById('empty-state');
+
+  let activeType = 'All';
+
+  function updateReviews() {
+    const selectedGenre = genreSelect.value;
+    const sortBy = sortSelect.value;
+    const visible = [];
+
+    cards.forEach((card) => {
+      const matchesType = activeType === 'All' || card.dataset.type === activeType;
+      const genres = card.dataset.genres ? card.dataset.genres.split('|') : [];
+      const matchesGenre = selectedGenre === 'all' || genres.includes(selectedGenre);
+
+      if (matchesType && matchesGenre) {
+        card.style.display = '';
+        visible.push(card);
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    visible.sort((a, b) => {
+      if (sortBy === 'rating') {
+        return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating);
+      }
+      if (sortBy === 'year') {
+        return parseInt(b.dataset.year, 10) - parseInt(a.dataset.year, 10);
+      }
+      return parseInt(b.dataset.date, 10) - parseInt(a.dataset.date, 10);
+    });
+
+    visible.forEach((card) => list.appendChild(card));
+    countLabel.textContent = `Showing ${visible.length} of ${cards.length}`;
+    emptyMsg.style.display = visible.length === 0 ? 'block' : 'none';
+  }
+
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      pills.forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeType = pill.dataset.type;
+      updateReviews();
+    });
+  });
+
+  genreSelect.addEventListener('change', updateReviews);
+  sortSelect.addEventListener('change', updateReviews);
+</script>
+
+<style>
+  .filter-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .filter-pill {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  .filter-pill.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filter-select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.38rem 0.7rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .filter-select:focus,
+  .filter-select:hover {
+    border-color: var(--accent);
+  }
+
+  .results-count {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+</style>

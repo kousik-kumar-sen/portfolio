@@ -5,6 +5,9 @@ import { getCollection } from 'astro:content';
 const projects = (await getCollection('projects')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
+
+const allTags = [...new Set(projects.flatMap((p) => p.data.tags))].sort();
+const hasIdeas = projects.some((p) => p.data.status === 'Idea');
 ---
 
 <BaseLayout title="Projects">
@@ -13,9 +16,44 @@ const projects = (await getCollection('projects')).sort(
     <p>Hardware builds, local AI tools, and practical experiments.</p>
   </div>
 
-  <div class="list-stack">
+  <div class="filter-bar">
+    <div class="filter-pills" role="group" aria-label="Filter by project status">
+      <button type="button" class="filter-pill active" data-status="All">All</button>
+      <button type="button" class="filter-pill" data-status="In Progress">In Progress</button>
+      <button type="button" class="filter-pill" data-status="Completed">Completed</button>
+      {hasIdeas && (
+        <button type="button" class="filter-pill" data-status="Idea">Idea</button>
+      )}
+    </div>
+
+    <div class="filter-controls">
+      <select id="tag-filter" class="filter-select" aria-label="Filter by tag">
+        <option value="all">All Tags</option>
+        {allTags.map((tag) => (
+          <option value={tag.toLowerCase()}>{tag}</option>
+        ))}
+      </select>
+
+      <select id="sort-filter" class="filter-select" aria-label="Sort projects">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="alpha">A – Z</option>
+      </select>
+    </div>
+  </div>
+
+  <p id="results-count" class="results-count">Showing {projects.length} of {projects.length}</p>
+
+  <div id="projects-list" class="list-stack">
     {projects.map((project) => (
-      <a href={`/projects/${project.id}`} class="card card-link">
+      <a
+        href={`/projects/${project.id}`}
+        class="card card-link project-card"
+        data-status={project.data.status}
+        data-date={project.data.date.valueOf()}
+        data-title={project.data.title.toLowerCase()}
+        data-tags={project.data.tags.join('|').toLowerCase()}
+      >
         <div class="card-top">
           <h2>{project.data.title}</h2>
           <span class="badge">{project.data.status}</span>
@@ -29,4 +67,139 @@ const projects = (await getCollection('projects')).sort(
       </a>
     ))}
   </div>
+
+  <div id="empty-state" class="card empty-state" style="display: none;">
+    No projects match this filter combination.
+  </div>
 </BaseLayout>
+
+<script is:inline>
+  const list = document.getElementById('projects-list');
+  const cards = Array.from(list.querySelectorAll('.project-card'));
+  const pills = Array.from(document.querySelectorAll('.filter-pill'));
+  const tagSelect = document.getElementById('tag-filter');
+  const sortSelect = document.getElementById('sort-filter');
+  const countLabel = document.getElementById('results-count');
+  const emptyMsg = document.getElementById('empty-state');
+
+  let activeStatus = 'All';
+
+  function updateProjects() {
+    const selectedTag = tagSelect.value;
+    const sortBy = sortSelect.value;
+    const visible = [];
+
+    cards.forEach((card) => {
+      const matchesStatus = activeStatus === 'All' || card.dataset.status === activeStatus;
+      const tags = card.dataset.tags ? card.dataset.tags.split('|') : [];
+      const matchesTag = selectedTag === 'all' || tags.includes(selectedTag);
+
+      if (matchesStatus && matchesTag) {
+        card.style.display = '';
+        visible.push(card);
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    visible.sort((a, b) => {
+      if (sortBy === 'oldest') {
+        return parseInt(a.dataset.date, 10) - parseInt(b.dataset.date, 10);
+      }
+      if (sortBy === 'alpha') {
+        return a.dataset.title.localeCompare(b.dataset.title);
+      }
+      return parseInt(b.dataset.date, 10) - parseInt(a.dataset.date, 10);
+    });
+
+    visible.forEach((card) => list.appendChild(card));
+    countLabel.textContent = `Showing ${visible.length} of ${cards.length}`;
+    emptyMsg.style.display = visible.length === 0 ? 'block' : 'none';
+  }
+
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      pills.forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeStatus = pill.dataset.status;
+      updateProjects();
+    });
+  });
+
+  tagSelect.addEventListener('change', updateProjects);
+  sortSelect.addEventListener('change', updateProjects);
+</script>
+
+<style>
+  .filter-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .filter-pill {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  .filter-pill.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filter-select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.38rem 0.7rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .filter-select:focus,
+  .filter-select:hover {
+    border-color: var(--accent);
+  }
+
+  .results-count {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+</style>
