@@ -29,9 +29,15 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     <div class="hero-glow" aria-hidden="true"></div>
 
     <div class="hero-intro">
-      <p class="eyebrow">{profile.role}</p>
+      <div class="hero-pill">
+        <span class="pill-pulse" aria-hidden="true"></span>
+        <span>2nd-Year B.Tech AEIE • Open to Projects</span>
+      </div>
+
       <h1>Hi, I'm {profile.name}.</h1>
+      <p class="hero-role">{profile.role}</p>
       <p class="hero-sub">{profile.tagline}</p>
+
       <div class="hero-actions">
         <a href="/about" class="btn btn-primary">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
@@ -48,15 +54,34 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
       </div>
     </div>
 
-    <div class="card now-card">
-      <div class="now-head">
-        <span class="now-title">
-          <span class="status-dot"></span>
-          What I'm Doing Now
-        </span>
-        <span class="now-updated">Updated {nowUpdated}</span>
+    <div class="card focus-panel">
+      <div class="now-block">
+        <div class="now-head">
+          <span class="now-title">
+            <span class="status-dot"></span>
+            What I'm Doing Now
+          </span>
+          <span class="now-updated">Updated {nowUpdated}</span>
+        </div>
+        <p class="muted">{nowText}</p>
       </div>
-      <p class="muted">{nowText}</p>
+
+      <div class="spec-divider"></div>
+
+      <div class="spec-grid">
+        <div class="spec-row">
+          <span class="spec-key">Hardware</span>
+          <span class="spec-val">ESP32 • Circuit Design • TINA-TI</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Software</span>
+          <span class="spec-val">C • Astro • Lua • PowerShell</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Local AI</span>
+          <span class="spec-val">AnythingLLM • Ollama Agents</span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -170,10 +195,10 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
   .hero-grid {
     position: relative;
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 2.25rem;
+    grid-template-columns: 1.28fr 1fr;
+    gap: 2.35rem;
     align-items: center;
-    margin-bottom: 4rem;
+    margin-bottom: 4.15rem;
   }
 
   .hero-glow {
@@ -182,41 +207,66 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     left: -4rem;
     width: min(560px, 90vw);
     height: 340px;
-    background: radial-gradient(circle at 35% 40%, rgba(122, 162, 247, 0.14), rgba(122, 162, 247, 0.03) 55%, transparent 75%);
+    background: radial-gradient(circle at 35% 40%, rgba(122, 162, 247, 0.15), rgba(122, 162, 247, 0.03) 55%, transparent 75%);
     filter: blur(24px);
     pointer-events: none;
     z-index: -1;
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 880px) {
     .hero-grid {
       grid-template-columns: 1fr;
-      gap: 1.75rem;
+      gap: 1.85rem;
     }
   }
 
-  .eyebrow {
-    color: var(--accent);
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.52rem;
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
     font-weight: 500;
-    margin-bottom: 0.65rem;
+    color: var(--text);
+    background: rgba(122, 162, 247, 0.1);
+    border: 1px solid rgba(122, 162, 247, 0.28);
+    padding: 0.3rem 0.78rem;
+    border-radius: 999px;
+    margin-bottom: 1.1rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .pill-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
   }
 
   .hero-intro h1 {
-    font-size: clamp(2.15rem, 4.2vw, 3rem);
+    font-size: clamp(2.2rem, 4.3vw, 3.1rem);
     font-weight: 800;
-    line-height: 1.14;
-    letter-spacing: -0.03em;
-    margin-bottom: 1rem;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    margin-bottom: 0.55rem;
     background: linear-gradient(180deg, #ffffff 35%, #cbd5e1 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
+  .hero-role {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
   .hero-sub {
     color: var(--muted);
     font-size: 1.03rem;
-    max-width: 56ch;
-    margin-bottom: 1.75rem;
+    max-width: 55ch;
+    margin-bottom: 1.8rem;
   }
 
   .hero-actions {
@@ -229,7 +279,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.6rem 1.2rem;
+    padding: 0.62rem 1.24rem;
     border-radius: 9px;
     font-size: 0.92rem;
     font-weight: 600;
@@ -244,12 +294,12 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
   .btn-primary {
     background: linear-gradient(180deg, #8fb3ff 0%, #6d96f2 100%);
     color: #080b12;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 20px -4px rgba(122, 162, 247, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 22px -4px rgba(122, 162, 247, 0.45);
   }
 
   .btn-primary:hover {
     filter: brightness(1.05);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 26px -4px rgba(122, 162, 247, 0.52);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 28px -4px rgba(122, 162, 247, 0.58);
   }
 
   .btn-secondary {
@@ -264,11 +314,17 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 20px -4px rgba(0, 0, 0, 0.6);
   }
 
-  .now-card {
+  .focus-panel {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    border-color: rgba(122, 162, 247, 0.22);
+    gap: 1.1rem;
+    border-color: rgba(122, 162, 247, 0.24);
+  }
+
+  .now-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
   }
 
   .now-head {
@@ -297,6 +353,39 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
   }
 
   .now-updated {
+    color: var(--muted);
+  }
+
+  .spec-divider {
+    height: 1px;
+    background: var(--border);
+  }
+
+  .spec-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+  }
+
+  .spec-key {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .spec-val {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
     color: var(--muted);
   }
 
