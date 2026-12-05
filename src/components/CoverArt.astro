@@ -1,0 +1,326 @@
+﻿---
+interface Props {
+  kind: 'project' | 'review' | 'book';
+  title: string;
+  cover?: string;
+  alt?: string;
+  variant?: 'card' | 'featured' | 'showcase';
+  tags?: string[];
+  mediaType?: string;
+  year?: string | number;
+  author?: string;
+  loading?: 'lazy' | 'eager';
+}
+
+const {
+  kind,
+  title,
+  cover,
+  alt = title,
+  variant = 'card',
+  tags = [],
+  mediaType = 'Movie',
+  year = '',
+  author = '',
+  loading = 'lazy',
+} = Astro.props;
+
+const isVideo = Boolean(cover && /\.(mp4|webm|ogg)$/i.test(cover));
+
+const getMonogram = (text: string) => {
+  const words = text
+    .replace(/[^a-zA-Z0-9\s]/g, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return 'K';
+  if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
+  return words
+    .slice(0, 3)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
+};
+
+const monogram = getMonogram(title);
+const primaryTag = (tags[0] ?? 'ENGINEERING').toUpperCase();
+const secondaryTags = tags.slice(1, 3).join(' • ');
+const typeLabel = mediaType.toLowerCase().includes('series') ? 'SERIES' : 'MOVIE';
+const authorLast = author
+  ? author.trim().split(/\s+/).slice(-1)[0].toUpperCase()
+  : 'NOTES';
+
+const mediaClass =
+  variant === 'featured'
+    ? 'featured-img'
+    : variant === 'showcase'
+      ? 'showcase-media'
+      : kind === 'project'
+        ? 'card-cover'
+        : 'poster-thumb';
+---
+
+{cover ? (
+  isVideo ? (
+    <video
+      src={cover}
+      class={`${mediaClass} auto-video`}
+      muted
+      loop
+      playsinline
+      preload="metadata"
+    />
+  ) : (
+    <img src={cover} alt={alt} class={mediaClass} loading={loading} />
+  )
+) : kind === 'project' ? (
+  <div class={`art-project art-variant-${variant}`} aria-hidden="true">
+    <svg class="art-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id={`pcb-grid-${variant}`} width="28" height="28" patternUnits="userSpaceOnUse">
+          <path d="M 28 0 L 0 0 0 28" fill="none" stroke="currentColor" stroke-width="0.75" opacity="0.14" />
+        </pattern>
+      </defs>
+
+      <rect width="640" height="360" fill={`url(#pcb-grid-${variant})`} />
+
+      <!-- Decorative PCB Traces -->
+      <g fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.24">
+        <path d="M 36 74 H 158 L 194 110 H 256" />
+        <path d="M 36 286 H 134 L 176 244 H 248" />
+        <path d="M 604 82 H 486 L 448 120 H 386" />
+        <path d="M 604 278 H 498 L 460 240 H 394" />
+        <path d="M 110 36 V 136 L 146 172" />
+        <path d="M 530 324 V 224 L 494 188" />
+      </g>
+
+      <!-- Solder Nodes -->
+      <g fill="var(--surface)" stroke="currentColor" stroke-width="1.75" opacity="0.45">
+        <circle cx="36" cy="74" r="4" />
+        <circle cx="256" cy="110" r="4" />
+        <circle cx="36" cy="286" r="4" />
+        <circle cx="248" cy="244" r="4" />
+        <circle cx="604" cy="82" r="4" />
+        <circle cx="386" cy="120" r="4" />
+        <circle cx="604" cy="278" r="4" />
+        <circle cx="394" cy="240" r="4" />
+      </g>
+
+      <!-- Corner Schematic Crosshairs -->
+      <g stroke="currentColor" stroke-width="1" opacity="0.28">
+        <path d="M 18 24 H 30 M 24 18 V 30" />
+        <path d="M 610 24 H 622 M 616 18 V 30" />
+        <path d="M 18 336 H 30 M 24 330 V 342" />
+        <path d="M 610 336 H 622 M 616 330 V 342" />
+      </g>
+    </svg>
+
+    <div class="art-project-center">
+      <div class="art-chip">
+        <span class="art-chip-dot"></span>
+        <span>{primaryTag}</span>
+      </div>
+      <span class="art-sub">{secondaryTags || 'SCHEMATIC // BUILD'}</span>
+    </div>
+  </div>
+) : kind === 'review' ? (
+  <div class="art-poster art-review" aria-hidden="true">
+    <svg class="art-svg" viewBox="0 0 160 240" preserveAspectRatio="xMidYMid slice">
+      <!-- Inner Festival Frame -->
+      <rect x="14" y="10" width="132" height="220" rx="5" fill="none" stroke="currentColor" stroke-width="1" opacity="0.24" />
+      <!-- Film Sprocket Holes -->
+      <g fill="currentColor" opacity="0.2">
+        <rect x="5" y="22" width="4" height="7" rx="1" />
+        <rect x="5" y="46" width="4" height="7" rx="1" />
+        <rect x="5" y="70" width="4" height="7" rx="1" />
+        <rect x="5" y="94" width="4" height="7" rx="1" />
+        <rect x="5" y="118" width="4" height="7" rx="1" />
+        <rect x="5" y="142" width="4" height="7" rx="1" />
+        <rect x="5" y="166" width="4" height="7" rx="1" />
+        <rect x="5" y="190" width="4" height="7" rx="1" />
+        <rect x="5" y="214" width="4" height="7" rx="1" />
+
+        <rect x="151" y="22" width="4" height="7" rx="1" />
+        <rect x="151" y="46" width="4" height="7" rx="1" />
+        <rect x="151" y="70" width="4" height="7" rx="1" />
+        <rect x="151" y="94" width="4" height="7" rx="1" />
+        <rect x="151" y="118" width="4" height="7" rx="1" />
+        <rect x="151" y="142" width="4" height="7" rx="1" />
+        <rect x="151" y="166" width="4" height="7" rx="1" />
+        <rect x="151" y="190" width="4" height="7" rx="1" />
+        <rect x="151" y="214" width="4" height="7" rx="1" />
+      </g>
+      <!-- Center Aperture Ring -->
+      <circle cx="80" cy="120" r="36" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.26" />
+    </svg>
+
+    <div class="art-poster-inner">
+      <span class="art-kicker">{typeLabel}</span>
+      <span class="art-mono-title">{monogram}</span>
+      <span class="art-foot">{year || 'FILM'}</span>
+    </div>
+  </div>
+) : (
+  <div class="art-poster art-book" aria-hidden="true">
+    <svg class="art-svg" viewBox="0 0 160 240" preserveAspectRatio="xMidYMid slice">
+      <!-- Realistic Book Spine Crease -->
+      <line x1="20" y1="0" x2="20" y2="240" stroke="currentColor" stroke-width="1.2" opacity="0.28" />
+      <line x1="24" y1="0" x2="24" y2="240" stroke="currentColor" stroke-width="0.6" opacity="0.14" />
+      <!-- Cover Border & Bookmark Motif -->
+      <rect x="32" y="14" width="114" height="212" rx="4" fill="none" stroke="currentColor" stroke-width="1" opacity="0.22" />
+      <path d="M 118 14 V 44 L 126 37 L 134 44 V 14" fill="currentColor" opacity="0.22" />
+    </svg>
+
+    <div class="art-poster-inner art-book-inner">
+      <span class="art-kicker">BOOK</span>
+      <span class="art-mono-title">{monogram}</span>
+      <span class="art-foot">{authorLast}</span>
+    </div>
+  </div>
+)}
+
+<style>
+  .art-project {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(circle at 50% 50%, var(--accent-soft) 0%, transparent 72%),
+      var(--surface);
+    color: var(--accent);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .art-variant-card {
+    margin-bottom: 1rem;
+  }
+
+  .art-variant-featured,
+  .art-variant-showcase {
+    border: none;
+    border-radius: 0;
+  }
+
+  .art-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .art-project-center {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.75rem 1rem;
+    text-align: center;
+  }
+
+  .art-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-hover);
+    padding: 0.28rem 0.78rem;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  }
+
+  .art-chip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .art-sub {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  /* 2:3 Minimalist Poster & Book Jacket */
+  .art-poster {
+    position: relative;
+    width: 74px;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background:
+      linear-gradient(165deg, var(--accent-soft) 0%, transparent 65%),
+      var(--surface);
+    color: var(--accent);
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  .art-book {
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, transparent 14%),
+      linear-gradient(165deg, var(--accent-soft) 0%, transparent 70%),
+      var(--surface);
+  }
+
+  .art-poster-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    padding: 0.48rem 0.35rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+  }
+
+  .art-book-inner {
+    padding-left: 0.72rem;
+  }
+
+  .art-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .art-mono-title {
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .art-foot {
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

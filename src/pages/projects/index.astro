@@ -1,5 +1,6 @@
 ﻿---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CoverArt from '../../components/CoverArt.astro';
 import { getCollection } from 'astro:content';
 import { formatDate, getReadingTime, getStatusBadgeClass } from '../../utils/format';
 
@@ -22,17 +23,17 @@ const hasIdeas = projects.some((p) => p.data.status === 'Idea');
     <section class="featured-wrap" aria-label="Featured project">
       <a
         href={`/projects/${featuredProject.id}`}
-        class={`card card-link featured-spotlight ${featuredProject.data.cover ? 'has-cover' : 'no-cover'}`}
+        class="card card-link featured-spotlight has-cover"
       >
-        {featuredProject.data.cover && (
-          <div class="featured-media">
-            <img
-              src={featuredProject.data.cover}
-              alt={featuredProject.data.title}
-              class="featured-img"
-            />
-          </div>
-        )}
+        <div class="featured-media">
+          <CoverArt
+            kind="project"
+            title={featuredProject.data.title}
+            cover={featuredProject.data.cover}
+            tags={featuredProject.data.tags}
+            variant="featured"
+          />
+        </div>
 
         <div class="featured-body">
           <div class="featured-top-row">
@@ -108,9 +109,12 @@ const hasIdeas = projects.some((p) => p.data.status === 'Idea');
         data-tags={project.data.tags.join('|').toLowerCase()}
       >
         <div>
-          {project.data.cover && (
-            <img src={project.data.cover} alt={project.data.title} class="card-cover" loading="lazy" />
-          )}
+          <CoverArt
+            kind="project"
+            title={project.data.title}
+            cover={project.data.cover}
+            tags={project.data.tags}
+          />
           <div class="card-top">
             <h2>{project.data.title}</h2>
             <span class={getStatusBadgeClass(project.data.status)}>
@@ -142,6 +146,24 @@ const hasIdeas = projects.some((p) => p.data.status === 'Idea');
   const sortSelect = document.getElementById('sort-filter');
   const countLabel = document.getElementById('results-count');
   const emptyMsg = document.getElementById('empty-state');
+
+  const videos = Array.from(document.querySelectorAll('.auto-video'));
+  if ('IntersectionObserver' in window && videos.length > 0) {
+    const videoObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const vid = entry.target;
+          if (entry.isIntersecting) {
+            vid.play().catch(() => {});
+          } else {
+            vid.pause();
+          }
+        });
+      },
+      { threshold: 0.35 }
+    );
+    videos.forEach((v) => videoObserver.observe(v));
+  }
 
   let activeStatus = 'All';
 
@@ -219,10 +241,10 @@ const hasIdeas = projects.some((p) => p.data.status === 'Idea');
     overflow: hidden;
     border-radius: 10px;
     border: 1px solid var(--border);
-    background: #0d1117;
+    background: var(--surface);
   }
 
-  .featured-img {
+  :global(.featured-img) {
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
@@ -230,7 +252,7 @@ const hasIdeas = projects.some((p) => p.data.status === 'Idea');
     transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .featured-spotlight:hover .featured-img {
+  .featured-spotlight:hover :global(.featured-img) {
     transform: scale(1.025);
   }
 

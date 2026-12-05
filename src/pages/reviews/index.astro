@@ -1,5 +1,6 @@
 ﻿---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CoverArt from '../../components/CoverArt.astro';
 import { getCollection } from 'astro:content';
 import { getRatingBadgeClass } from '../../utils/format';
 
@@ -12,8 +13,8 @@ const allGenres = [...new Set(reviews.flatMap((r) => r.data.genre))].sort();
 
 <BaseLayout title="Reviews">
   <div class="page-head">
-    <h1>Movies & Web Series</h1>
-    <p>Honest takes on films and series across genres and countries.</p>
+    <h1>Reviews</h1>
+    <p>Personal ratings and reflections on movies and web series that left an impression.</p>
   </div>
 
   <div class="filter-bar">
@@ -34,7 +35,8 @@ const allGenres = [...new Set(reviews.flatMap((r) => r.data.genre))].sort();
       <select id="sort-filter" class="filter-select" aria-label="Sort reviews">
         <option value="newest">Newest First</option>
         <option value="rating">Highest Rated</option>
-        <option value="year">Release Year</option>
+        <option value="oldest">Oldest First</option>
+        <option value="alpha">A – Z</option>
       </select>
     </div>
   </div>
@@ -48,14 +50,19 @@ const allGenres = [...new Set(reviews.flatMap((r) => r.data.genre))].sort();
         class="card card-link review-card"
         data-type={review.data.type}
         data-rating={review.data.rating}
-        data-year={review.data.year}
         data-date={review.data.date.valueOf()}
+        data-title={review.data.title.toLowerCase()}
         data-genres={review.data.genre.join('|').toLowerCase()}
       >
-        <div class={review.data.cover ? 'poster-card-row' : ''}>
-          {review.data.cover && (
-            <img src={review.data.cover} alt={`${review.data.title} poster`} class="poster-thumb" loading="lazy" />
-          )}
+        <div class="poster-card-row">
+          <CoverArt
+            kind="review"
+            title={review.data.title}
+            cover={review.data.cover}
+            alt={`${review.data.title} poster`}
+            mediaType={review.data.type}
+            year={review.data.year}
+          />
           <div class="poster-card-info">
             <div class="card-top">
               <h2>{review.data.title} ({review.data.year})</h2>
@@ -68,14 +75,7 @@ const allGenres = [...new Set(reviews.flatMap((r) => r.data.genre))].sort();
           </div>
         </div>
         <div class="tags">
-          <span class="tag">
-            {review.data.type === 'Movie' ? (
-              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>
-            ) : (
-              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
-            )}
-            {review.data.type}
-          </span>
+          <span class="tag">{review.data.type}</span>
           {review.data.genre.map((g) => (
             <span class="tag">{g}</span>
           ))}
@@ -122,8 +122,11 @@ const allGenres = [...new Set(reviews.flatMap((r) => r.data.genre))].sort();
       if (sortBy === 'rating') {
         return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating);
       }
-      if (sortBy === 'year') {
-        return parseInt(b.dataset.year, 10) - parseInt(a.dataset.year, 10);
+      if (sortBy === 'oldest') {
+        return parseInt(a.dataset.date, 10) - parseInt(b.dataset.date, 10);
+      }
+      if (sortBy === 'alpha') {
+        return a.dataset.title.localeCompare(b.dataset.title);
       }
       return parseInt(b.dataset.date, 10) - parseInt(a.dataset.date, 10);
     });

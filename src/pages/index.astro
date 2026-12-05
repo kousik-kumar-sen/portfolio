@@ -1,5 +1,6 @@
 ﻿---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CoverArt from '../components/CoverArt.astro';
 import { getCollection } from 'astro:content';
 import profile from '../data/profile.json';
 import { getStatusBadgeClass, getRatingBadgeClass } from '../utils/format';
@@ -13,8 +14,6 @@ const [projects, reviews, books] = await Promise.all([
 const latestProject = projects.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
 const latestReview = reviews.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
 const latestBook = books.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
-
-const isVideo = (src?: string) => Boolean(src && /\.(mp4|webm|ogg)$/i.test(src));
 
 const nowData = (profile as Record<string, any>).now;
 const nowText =
@@ -110,26 +109,13 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
           {latestProject && (
             <a href={`/projects/${latestProject.id}`} class="card card-link showcase-card">
               <div class="showcase-media-wrap">
-                {latestProject.data.cover && isVideo(latestProject.data.cover) ? (
-                  <video
-                    src={latestProject.data.cover}
-                    class="showcase-media auto-video"
-                    muted
-                    loop
-                    playsinline
-                    preload="metadata"
-                  />
-                ) : latestProject.data.cover ? (
-                  <img
-                    src={latestProject.data.cover}
-                    alt={latestProject.data.title}
-                    class="showcase-media"
-                  />
-                ) : (
-                  <div class="blueprint-fallback" aria-hidden="true">
-                    <span class="blueprint-tag">{latestProject.data.tags[0] ?? 'ENGINEERING'}</span>
-                  </div>
-                )}
+                <CoverArt
+                  kind="project"
+                  title={latestProject.data.title}
+                  cover={latestProject.data.cover}
+                  tags={latestProject.data.tags}
+                  variant="showcase"
+                />
               </div>
 
               <div class="showcase-meta">
@@ -177,18 +163,12 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
           </div>
           <a href={`/projects/${latestProject.id}`} class="card card-link">
             <div>
-              {latestProject.data.cover && isVideo(latestProject.data.cover) ? (
-                <video
-                  src={latestProject.data.cover}
-                  class="card-cover auto-video"
-                  muted
-                  loop
-                  playsinline
-                  preload="metadata"
-                />
-              ) : latestProject.data.cover ? (
-                <img src={latestProject.data.cover} alt={latestProject.data.title} class="card-cover" loading="lazy" />
-              ) : null}
+              <CoverArt
+                kind="project"
+                title={latestProject.data.title}
+                cover={latestProject.data.cover}
+                tags={latestProject.data.tags}
+              />
               <div class="card-top">
                 <h2>{latestProject.data.title}</h2>
                 <span class={getStatusBadgeClass(latestProject.data.status)}>
@@ -217,10 +197,15 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
             <a href="/reviews">All reviews →</a>
           </div>
           <a href={`/reviews/${latestReview.id}`} class="card card-link">
-            <div class={latestReview.data.cover ? 'poster-card-row' : ''}>
-              {latestReview.data.cover && (
-                <img src={latestReview.data.cover} alt={`${latestReview.data.title} poster`} class="poster-thumb" loading="lazy" />
-              )}
+            <div class="poster-card-row">
+              <CoverArt
+                kind="review"
+                title={latestReview.data.title}
+                cover={latestReview.data.cover}
+                alt={`${latestReview.data.title} poster`}
+                mediaType={latestReview.data.type}
+                year={latestReview.data.year}
+              />
               <div class="poster-card-info">
                 <div class="card-top">
                   <h2>{latestReview.data.title} ({latestReview.data.year})</h2>
@@ -252,10 +237,14 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
             <a href="/books">All books →</a>
           </div>
           <a href={`/books/${latestBook.id}`} class="card card-link">
-            <div class={latestBook.data.cover ? 'poster-card-row' : ''}>
-              {latestBook.data.cover && (
-                <img src={latestBook.data.cover} alt={`${latestBook.data.title} cover`} class="poster-thumb" loading="lazy" />
-              )}
+            <div class="poster-card-row">
+              <CoverArt
+                kind="book"
+                title={latestBook.data.title}
+                cover={latestBook.data.cover}
+                alt={`${latestBook.data.title} cover`}
+                author={latestBook.data.author}
+              />
               <div class="poster-card-info">
                 <div class="card-top">
                   <h2>{latestBook.data.title}</h2>
@@ -324,20 +313,17 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
         ring.style.transform = `translate(-50%, -50%) scale(${0.92 + p * 0.28}) rotate(${p * 35}deg)`;
       }
 
-      // Chapter 0: Welcome (visible 0.00 -> 0.34)
       const c0Out = smoothstep(0.20, 0.34, p);
       const c0Opacity = 1 - c0Out;
       const c0Y = -c0Out * 28;
       const c0Scale = 1 - c0Out * 0.05;
 
-      // Chapter 1: Who I Am (visible 0.30 -> 0.68)
       const c1In = smoothstep(0.30, 0.41, p);
       const c1Out = smoothstep(0.57, 0.68, p);
       const c1Opacity = c1In * (1 - c1Out);
       const c1Y = (1 - c1In) * 28 - c1Out * 28;
       const c1Scale = 0.96 + c1In * 0.04 - c1Out * 0.04;
 
-      // Chapter 2: What I'm Building (visible 0.64 -> 1.00)
       const c2In = smoothstep(0.64, 0.76, p);
       const c2Opacity = c2In;
       const c2Y = (1 - c2In) * 32;
@@ -720,36 +706,14 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     overflow: hidden;
     border-radius: 9px;
     border: 1px solid var(--border);
-    background: #0d1117;
+    background: var(--surface);
   }
 
-  .showcase-media {
+  :global(.showcase-media) {
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     display: block;
-  }
-
-  .blueprint-fallback {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-image:
-      linear-gradient(rgba(122, 162, 247, 0.08) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(122, 162, 247, 0.08) 1px, transparent 1px);
-    background-size: 20px 20px;
-  }
-
-  .blueprint-tag {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--accent);
-    background: var(--hud-bg);
-    border: 1px solid rgba(122, 162, 247, 0.35);
-    padding: 0.3rem 0.75rem;
-    border-radius: 999px;
   }
 
   .showcase-meta {
@@ -914,4 +878,3 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     font-weight: 500;
   }
 </style>
-
