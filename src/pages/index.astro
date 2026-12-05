@@ -33,7 +33,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 ---
 
 <BaseLayout title="Home">
-  <!-- Act 1: 3-Chapter Scroll-Driven Story Stage with Interactive Light Ribbon -->
+  <!-- Act 1: Full-Bleed 3-Chapter Scroll-Driven Story Stage -->
   <section id="scroll-runway" class="scroll-runway" aria-label="Introduction story">
     <div id="scroll-stage" class="scroll-stage">
       <div class="stage-ambient" aria-hidden="true"></div>
@@ -391,7 +391,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
       videos.forEach((v) => videoObserver.observe(v));
     }
 
-    // Lumina-style Multi-Filament Cursor Light Ribbon
+    // Full-Viewport Multi-Filament Cursor Light Ribbon
     let ribbonRaf = null;
     let ribbonVisible = true;
     let ribbonObserver = null;
@@ -457,6 +457,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
       });
 
       onPointerMove = (e) => {
+        if (!ribbonVisible) return;
         const rect = stage.getBoundingClientRect();
         targetX = e.clientX - rect.left;
         targetY = e.clientY - rect.top;
@@ -472,7 +473,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
         }
       };
 
-      stage.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
       stage.addEventListener('click', onStageClick);
 
       if ('IntersectionObserver' in window && runway) {
@@ -507,10 +508,9 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
           curAlt[c] = lerp(curAlt[c], goalAlt[c], 0.07);
         }
 
-        // Gentle autonomous Lissajous figure-eight drift before first cursor move or after idle
         if (!pointerActive || now - lastMoveTime > 3800) {
           const t = now * 0.00085;
-          targetX = width * 0.5 + Math.cos(t) * Math.min(width * 0.24, 240);
+          targetX = width * 0.5 + Math.cos(t) * Math.min(width * 0.28, 320);
           targetY = height * 0.45 + Math.sin(t * 2) * Math.min(height * 0.14, 95);
         }
 
@@ -592,7 +592,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
         if (ribbonRaf) cancelAnimationFrame(ribbonRaf);
         ribbonObserver?.disconnect();
         window.removeEventListener('resize', resizeCanvas);
-        if (onPointerMove) stage.removeEventListener('pointermove', onPointerMove);
+        if (onPointerMove) window.removeEventListener('pointermove', onPointerMove);
         if (onStageClick) stage.removeEventListener('click', onStageClick);
       };
     }
@@ -690,9 +690,12 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 </script>
 
 <style>
+  /* Full-viewport breakout so the ribbon canvas reaches both screen edges */
   .scroll-runway {
     position: relative;
     height: 260vh;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
     margin-top: -1.5rem;
     margin-bottom: 3.5rem;
   }
@@ -700,6 +703,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
   .scroll-stage {
     position: sticky;
     top: 64px;
+    width: 100%;
     height: calc(100vh - 64px);
     min-height: 540px;
     display: flex;
@@ -746,7 +750,10 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
   .story-chapter {
     position: absolute;
     inset: 0;
-    padding-bottom: 3.2rem;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 2rem 3.2rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1090,18 +1097,32 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     color: var(--accent);
   }
 
-  /* Stage Bottom HUD */
+  /* Stage Bottom HUD aligned to 1120px content container */
   .stage-hud {
     position: absolute;
     bottom: 1rem;
     left: 0;
     right: 0;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 2rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
     flex-wrap: wrap;
     z-index: 2;
+  }
+
+  @media (max-width: 640px) {
+    .story-chapter {
+      padding: 0 1.25rem 3.2rem;
+    }
+
+    .stage-hud {
+      padding: 0 1.25rem;
+    }
   }
 
   .hud-right {
