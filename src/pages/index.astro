@@ -33,39 +33,28 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 ---
 
 <BaseLayout title="Home">
-  <!-- Act 1: 3-Chapter Scroll-Driven Story Stage -->
+  <!-- Act 1: 3-Chapter Scroll-Driven Story Stage (Immediate Identity First) -->
   <section id="scroll-runway" class="scroll-runway" aria-label="Introduction story">
     <div class="scroll-stage">
       <div class="stage-ambient" aria-hidden="true"></div>
       <div class="stage-ring" aria-hidden="true"></div>
 
-      <!-- Chapter 1: Welcome -->
+      <!-- Chapter 1: Immediate Identity & Direct Entry -->
       <div class="story-chapter is-active" data-chapter="0" aria-hidden="false">
-        <span class="story-pill">
-          <span class="pill-pulse" aria-hidden="true"></span>
-          <span>PORTFOLIO • 2026</span>
-        </span>
-        <h1 class="welcome-title">Welcome to my portfolio.</h1>
-        <p class="welcome-sub">Scroll down to see who I am, what I engineer, and what I'm building right now.</p>
-
-        <div class="scroll-cue" aria-hidden="true">
-          <span class="mouse-shell"><span class="mouse-wheel"></span></span>
-          <span>SCROLL TO EXPLORE</span>
-        </div>
-      </div>
-
-      <!-- Chapter 2: Who I Am -->
-      <div class="story-chapter" data-chapter="1" aria-hidden="true">
         <span class="story-pill">
           <span class="pill-pulse" aria-hidden="true"></span>
           <span>2nd-Year B.Tech AEIE • Haldia Institute of Technology</span>
         </span>
-        <h2 class="identity-title">I'm {profile.name}.</h2>
+        <h1 class="welcome-title">{profile.name}</h1>
         <p class="identity-role">{profile.role}</p>
-        <p class="identity-bio">{profile.tagline}</p>
+        <p class="welcome-sub">{profile.tagline}</p>
 
         <div class="hero-actions">
-          <a href="/about" class="btn btn-primary">
+          <a href="/projects" class="btn btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+            <span>Explore Projects</span>
+          </a>
+          <a href="/about" class="btn btn-secondary">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
             <span>About Me</span>
           </a>
@@ -78,9 +67,30 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
             <span>LinkedIn</span>
           </a>
         </div>
+
+        <div class="scroll-cue" aria-hidden="true">
+          <span class="mouse-shell"><span class="mouse-wheel"></span></span>
+          <span>SCROLL FOR FOCUS & FEATURED BUILD</span>
+        </div>
       </div>
 
-      <!-- Chapter 3: What I'm Building & Featured Showcase -->
+      <!-- Chapter 2: Current Focus & Engineering Stack -->
+      <div class="story-chapter" data-chapter="1" aria-hidden="true">
+        <span class="story-pill">
+          <span class="pill-pulse" aria-hidden="true"></span>
+          <span>CURRENT FOCUS • UPDATED {nowUpdated.toUpperCase()}</span>
+        </span>
+        <h2 class="identity-title">Hardware, automation & local AI.</h2>
+        <p class="identity-bio">{nowText}</p>
+
+        <div class="stack-pills">
+          <span class="stack-chip"><strong>Hardware:</strong> ESP32 • TINA-TI • Digital Logic</span>
+          <span class="stack-chip"><strong>Software:</strong> C • Astro • Lua • PowerShell</span>
+          <span class="stack-chip"><strong>Local AI:</strong> AnythingLLM • Ollama Agents</span>
+        </div>
+      </div>
+
+      <!-- Chapter 3: Featured Build Showcase -->
       <div class="story-chapter chapter-showcase" data-chapter="2" aria-hidden="true">
         <div class="showcase-grid">
           <div class="card focus-panel">
@@ -88,27 +98,29 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
               <div class="now-head">
                 <span class="now-title">
                   <span class="status-dot"></span>
-                  What I'm Doing Now
+                  Systems-First Approach
                 </span>
-                <span class="now-updated">Updated {nowUpdated}</span>
+                <span class="now-updated">2026</span>
               </div>
-              <p class="muted">{nowText}</p>
+              <p class="muted">
+                Every build prioritizes low resource overhead, clean visual hierarchy, and practical daily utility—whether simulating analog filters or running local LLM publishing pipelines.
+              </p>
             </div>
 
             <div class="spec-divider"></div>
 
             <div class="spec-grid">
               <div class="spec-row">
-                <span class="spec-key">Hardware</span>
-                <span class="spec-val">ESP32 • Circuit Design • TINA-TI</span>
+                <span class="spec-key">Deployment</span>
+                <span class="spec-val">Astro SSG • Cloudflare Workers</span>
               </div>
               <div class="spec-row">
-                <span class="spec-key">Software</span>
-                <span class="spec-val">C • Astro • Lua • PowerShell</span>
+                <span class="spec-key">Automation</span>
+                <span class="spec-val">qwen2.5:3b Agent Skill Workflow</span>
               </div>
               <div class="spec-row">
-                <span class="spec-key">Local AI</span>
-                <span class="spec-val">AnythingLLM • Ollama Agents</span>
+                <span class="spec-key">Interface</span>
+                <span class="spec-val">Dark & Apple Light Theme System</span>
               </div>
             </div>
           </div>
@@ -145,11 +157,11 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
       <!-- Bottom Chapter Progress & Navigation HUD -->
       <div class="stage-hud" aria-label="Story progress">
         <div class="hud-dots" role="tablist">
-          <button type="button" class="hud-step active" data-jump="0">01 Welcome</button>
-          <button type="button" class="hud-step" data-jump="1">02 Who I Am</button>
-          <button type="button" class="hud-step" data-jump="2">03 Building</button>
+          <button type="button" class="hud-step active" data-jump="0">01 Identity</button>
+          <button type="button" class="hud-step" data-jump="1">02 Focus</button>
+          <button type="button" class="hud-step" data-jump="2">03 Featured</button>
         </div>
-        <a href="#highlights" class="hud-skip">Skip Intro ↓</a>
+        <a href="#highlights" class="hud-skip">Skip to Highlights ↓</a>
       </div>
     </div>
   </section>
@@ -324,13 +336,16 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 
 <script is:inline data-astro-rerun>
   (() => {
+    if (typeof window.__cleanupHomeScroll === 'function') {
+      window.__cleanupHomeScroll();
+    }
+
     const runway = document.getElementById('scroll-runway');
     const chapters = Array.from(document.querySelectorAll('.story-chapter'));
     const steps = Array.from(document.querySelectorAll('.hud-step'));
     const ring = document.querySelector('.stage-ring');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // One-click email copy on bottom CTA
     const homeCopyBtn = document.getElementById('home-copy-email');
     const homeCopyLabel = document.getElementById('home-copy-label');
     if (homeCopyBtn && homeCopyLabel) {
@@ -349,7 +364,6 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
       };
     }
 
-    // Autoplay/pause muted project videos when visible
     const videos = Array.from(document.querySelectorAll('.auto-video'));
     if ('IntersectionObserver' in window && videos.length > 0) {
       const videoObserver = new IntersectionObserver(
@@ -450,6 +464,11 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    window.__cleanupHomeScroll = () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+
     renderStage();
   })();
 </script>
@@ -457,7 +476,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 <style>
   .scroll-runway {
     position: relative;
-    height: 310vh;
+    height: 260vh;
     margin-top: -1.5rem;
     margin-bottom: 3.5rem;
   }
@@ -530,7 +549,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     border: 1px solid rgba(122, 162, 247, 0.28);
     padding: 0.32rem 0.85rem;
     border-radius: 999px;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.15rem;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
@@ -543,12 +562,12 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
   }
 
   .welcome-title {
-    font-size: clamp(2.5rem, 6vw, 4.35rem);
+    font-size: clamp(2.45rem, 5.8vw, 4.25rem);
     font-weight: 800;
     line-height: 1.08;
     letter-spacing: -0.04em;
-    max-width: 16ch;
-    margin-bottom: 1rem;
+    max-width: 18ch;
+    margin-bottom: 0.65rem;
     background: var(--title-gradient);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -556,35 +575,36 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 
   .welcome-sub {
     color: var(--muted);
-    font-size: clamp(1rem, 1.6vw, 1.15rem);
-    max-width: 48ch;
+    font-size: clamp(1rem, 1.55vw, 1.12rem);
+    max-width: 54ch;
+    margin-bottom: 1.65rem;
   }
 
   .scroll-cue {
-    margin-top: 2.35rem;
+    margin-top: 2rem;
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.5rem;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
+    font-size: 0.7rem;
+    letter-spacing: 0.11em;
     color: var(--muted);
   }
 
   .mouse-shell {
-    width: 22px;
-    height: 34px;
+    width: 20px;
+    height: 31px;
     border-radius: 999px;
     border: 1.5px solid rgba(122, 162, 247, 0.5);
     display: flex;
     justify-content: center;
-    padding-top: 6px;
+    padding-top: 5px;
   }
 
   .mouse-wheel {
     width: 3px;
-    height: 7px;
+    height: 6px;
     border-radius: 999px;
     background: var(--accent);
     animation: wheelPulse 1.6s ease-in-out infinite;
@@ -597,16 +617,16 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     }
     50% {
       opacity: 1;
-      transform: translateY(6px);
+      transform: translateY(5px);
     }
   }
 
   .identity-title {
-    font-size: clamp(2.25rem, 4.8vw, 3.5rem);
+    font-size: clamp(2.15rem, 4.6vw, 3.35rem);
     font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.035em;
-    margin-bottom: 0.55rem;
+    margin-bottom: 0.85rem;
     background: var(--title-gradient);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -616,30 +636,53 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     font-family: var(--font-mono);
     font-size: 0.88rem;
     color: var(--accent);
-    margin-bottom: 1rem;
+    margin-bottom: 0.85rem;
   }
 
   .identity-bio {
     color: var(--muted);
-    font-size: 1.05rem;
-    max-width: 56ch;
-    margin-bottom: 1.85rem;
+    font-size: 1.03rem;
+    max-width: 58ch;
+    margin-bottom: 1.65rem;
+  }
+
+  .stack-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+
+  .stack-chip {
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.42rem 0.9rem;
+    border-radius: 999px;
+    box-shadow: var(--card-shadow);
+  }
+
+  .stack-chip strong {
+    color: var(--accent);
+    font-weight: 600;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.75rem;
+    gap: 0.7rem;
   }
 
   .btn {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.65rem 1.35rem;
+    padding: 0.62rem 1.3rem;
     border-radius: 999px;
-    font-size: 0.92rem;
+    font-size: 0.91rem;
     font-weight: 600;
     cursor: pointer;
     border: 1px solid transparent;
