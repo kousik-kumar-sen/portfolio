@@ -73,6 +73,9 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
         --footer-bg: rgba(11, 14, 20, 0.55);
         --hud-bg: rgba(11, 14, 20, 0.72);
         --tag-bg: rgba(15, 19, 27, 0.55);
+        --modal-backdrop: rgba(5, 8, 13, 0.68);
+        --modal-bg: rgba(20, 25, 34, 0.92);
+        --modal-shadow: 0 28px 70px -12px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(148, 163, 184, 0.16);
         --border: rgba(148, 163, 184, 0.14);
         --border-hover: rgba(122, 162, 247, 0.52);
         --text: #e2e8f0;
@@ -103,6 +106,9 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
         --footer-bg: rgba(245, 245, 247, 0.85);
         --hud-bg: rgba(255, 255, 255, 0.86);
         --tag-bg: rgba(0, 0, 0, 0.045);
+        --modal-backdrop: rgba(0, 0, 0, 0.28);
+        --modal-bg: rgba(255, 255, 255, 0.92);
+        --modal-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.08);
         --border: rgba(0, 0, 0, 0.08);
         --border-hover: rgba(0, 113, 227, 0.42);
         --text: #1d1d1f;
@@ -276,7 +282,7 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
       .nav-right {
         display: flex;
         align-items: center;
-        gap: 0.55rem;
+        gap: 0.5rem;
         flex-wrap: wrap;
       }
 
@@ -326,7 +332,7 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
 
       nav {
         display: flex;
-        gap: 0.3rem;
+        gap: 0.25rem;
         flex-wrap: wrap;
       }
 
@@ -334,12 +340,12 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
         position: relative;
         display: inline-flex;
         align-items: center;
-        gap: 0.42rem;
+        gap: 0.4rem;
         color: var(--muted);
-        font-size: 0.92rem;
+        font-size: 0.91rem;
         font-weight: 500;
         letter-spacing: -0.01em;
-        padding: 0.38rem 0.68rem;
+        padding: 0.36rem 0.62rem;
         border-radius: 8px;
         transition: color 0.15s ease, background 0.15s ease;
       }
@@ -364,8 +370,8 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
       nav a.active::after {
         content: '';
         position: absolute;
-        left: 0.7rem;
-        right: 0.7rem;
+        left: 0.65rem;
+        right: 0.65rem;
         bottom: -2px;
         height: 2px;
         border-radius: 999px;
@@ -379,49 +385,276 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
         color: var(--accent);
       }
 
-      /* Theme Toggle Pill Button */
+      /* Navbar Search Trigger & Theme Toggle */
+      .search-trigger,
       .theme-toggle {
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
+        gap: 0.42rem;
         height: 33px;
-        padding: 0 0.75rem;
+        padding: 0 0.72rem;
         border-radius: 999px;
         border: 1px solid var(--border);
         background: var(--surface);
-        color: var(--text);
+        color: var(--muted);
         font-family: var(--font-mono);
-        font-size: 0.76rem;
+        font-size: 0.75rem;
         font-weight: 500;
         cursor: pointer;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-        transition: border-color 0.18s ease, background-color 0.25s ease, color 0.25s ease, transform 0.15s ease;
+        transition: border-color 0.18s ease, background-color 0.25s ease, color 0.2s ease, transform 0.15s ease;
       }
 
+      .theme-toggle {
+        color: var(--text);
+      }
+
+      .search-trigger:hover,
       .theme-toggle:hover {
         border-color: var(--accent);
         color: var(--accent);
         transform: translateY(-1px);
       }
 
+      .search-trigger:active,
       .theme-toggle:active {
         transform: translateY(0);
       }
 
-      /* Show Sun icon in Dark mode (to switch to Light), Moon icon in Light mode (to switch to Dark) */
+      .kbd-hint {
+        font-family: var(--font-mono);
+        font-size: 0.67rem;
+        padding: 0.08rem 0.36rem;
+        border-radius: 5px;
+        background: var(--tag-bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+
       :root[data-theme="dark"] .icon-moon,
       :root[data-theme="light"] .icon-sun {
         display: none;
       }
 
-      @media (max-width: 520px) {
+      @media (max-width: 640px) {
+        .kbd-hint,
         .theme-label {
           display: none;
         }
 
+        .search-trigger,
         .theme-toggle {
           padding: 0 0.58rem;
         }
+      }
+
+      /* Spotlight Command Palette Modal */
+      .spotlight-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: var(--modal-backdrop);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 11vh 1rem 2rem;
+        animation: spotlightFade 0.16s ease-out;
+      }
+
+      .spotlight-backdrop[hidden] {
+        display: none;
+      }
+
+      @keyframes spotlightFade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .spotlight-dialog {
+        width: 100%;
+        max-width: 620px;
+        background: var(--modal-bg);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--modal-shadow);
+        backdrop-filter: saturate(180%) blur(24px);
+        -webkit-backdrop-filter: saturate(180%) blur(24px);
+        overflow: hidden;
+        animation: spotlightPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @keyframes spotlightPop {
+        from {
+          opacity: 0;
+          transform: translateY(-8px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .spotlight-head {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.95rem 1.15rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .spotlight-head svg {
+        color: var(--accent);
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+
+      .spotlight-input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        color: var(--text);
+        font-size: 1rem;
+        outline: none;
+      }
+
+      .spotlight-input::placeholder {
+        color: var(--muted);
+      }
+
+      .spotlight-input::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+      }
+
+      .spotlight-esc {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--muted);
+        background: var(--tag-bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.2rem 0.48rem;
+        cursor: pointer;
+      }
+
+      .spotlight-esc:hover {
+        color: var(--text);
+        border-color: var(--border-hover);
+      }
+
+      .spotlight-results {
+        max-height: min(56vh, 420px);
+        overflow-y: auto;
+        padding: 0.55rem;
+      }
+
+      .spotlight-group-label {
+        font-family: var(--font-mono);
+        font-size: 0.69rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        padding: 0.4rem 0.65rem 0.3rem;
+        text-transform: uppercase;
+      }
+
+      .spotlight-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.85rem;
+        padding: 0.68rem 0.75rem;
+        border-radius: 11px;
+        color: inherit;
+        border: 1px solid transparent;
+        transition: background-color 0.12s ease, border-color 0.12s ease;
+      }
+
+      .spotlight-item:hover,
+      .spotlight-item.is-selected {
+        text-decoration: none;
+        background: var(--accent-soft);
+        border-color: var(--border-hover);
+      }
+
+      .spotlight-item-main {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .spotlight-item-top {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.15rem;
+      }
+
+      .spotlight-cat {
+        font-family: var(--font-mono);
+        font-size: 0.67rem;
+        font-weight: 600;
+        padding: 0.1rem 0.45rem;
+        border-radius: 999px;
+        background: var(--tag-bg);
+        border: 1px solid var(--border);
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .spotlight-title {
+        font-size: 0.93rem;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .spotlight-sub {
+        font-size: 0.82rem;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .spotlight-meta {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .spotlight-empty {
+        text-align: center;
+        padding: 2.1rem 1rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .spotlight-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.6rem 1.1rem;
+        border-top: 1px solid var(--border);
+        font-family: var(--font-mono);
+        font-size: 0.71rem;
+        color: var(--muted);
+      }
+
+      .spotlight-keys {
+        display: flex;
+        gap: 0.85rem;
       }
 
       main {
@@ -914,7 +1147,9 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
           scroll-behavior: auto;
         }
 
-        main {
+        main,
+        .spotlight-backdrop,
+        .spotlight-dialog {
           animation: none;
         }
 
@@ -927,7 +1162,8 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
         .btn,
         .brand-mark,
         .back-link,
-        .theme-toggle {
+        .theme-toggle,
+        .search-trigger {
           transition: none;
         }
       }
@@ -963,6 +1199,17 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
               <span>About</span>
             </a>
           </nav>
+
+          <button
+            type="button"
+            id="search-trigger"
+            class="search-trigger"
+            aria-label="Search site (Ctrl+K)"
+          >
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Search</span>
+            <kbd class="kbd-hint">Ctrl K</kbd>
+          </button>
 
           <button
             type="button"
@@ -1003,29 +1250,286 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
       </div>
     </footer>
 
+    <!-- Spotlight Command Palette Modal -->
+    <div id="spotlight-backdrop" class="spotlight-backdrop" hidden>
+      <div class="spotlight-dialog" role="dialog" aria-modal="true" aria-label="Search portfolio">
+        <div class="spotlight-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            type="search"
+            id="spotlight-input"
+            class="spotlight-input"
+            placeholder="Search projects, movies, books, tags..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" id="spotlight-close" class="spotlight-esc">ESC</button>
+        </div>
+
+        <div id="spotlight-results" class="spotlight-results" role="listbox"></div>
+
+        <div class="spotlight-foot">
+          <div class="spotlight-keys">
+            <span>↑↓ Navigate</span>
+            <span>↵ Open</span>
+            <span>Esc Close</span>
+          </div>
+          <span id="spotlight-status">Spotlight</span>
+        </div>
+      </div>
+    </div>
+
     <script is:inline>
       (() => {
+        // Theme Toggle
         const btn = document.getElementById('theme-toggle');
         const label = document.getElementById('theme-label');
-        if (!btn) return;
+        if (btn) {
+          const syncButton = (theme) => {
+            const isLight = theme === 'light';
+            btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+            btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+            if (label) label.textContent = isLight ? 'Dark' : 'Light';
+          };
 
-        function syncButton(theme) {
-          const isLight = theme === 'light';
-          btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
-          btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
-          if (label) label.textContent = isLight ? 'Dark' : 'Light';
+          syncButton(document.documentElement.getAttribute('data-theme') || 'dark');
+
+          btn.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            const next = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', next);
+            try {
+              localStorage.setItem('theme', next);
+            } catch {}
+            syncButton(next);
+          });
         }
 
-        syncButton(document.documentElement.getAttribute('data-theme') || 'dark');
+        // Ctrl + K Spotlight Search Modal
+        const trigger = document.getElementById('search-trigger');
+        const backdrop = document.getElementById('spotlight-backdrop');
+        const input = document.getElementById('spotlight-input');
+        const resultsEl = document.getElementById('spotlight-results');
+        const closeBtn = document.getElementById('spotlight-close');
+        const statusEl = document.getElementById('spotlight-status');
 
-        btn.addEventListener('click', () => {
-          const current = document.documentElement.getAttribute('data-theme') || 'dark';
-          const next = current === 'light' ? 'dark' : 'light';
-          document.documentElement.setAttribute('data-theme', next);
+        if (!backdrop || !input || !resultsEl) return;
+
+        const quickPages = [
+          { title: 'Projects', category: 'Page', url: '/projects', subtitle: 'Hardware builds, local AI tools, and circuit experiments', meta: '/projects', keywords: 'projects hardware esp32 rainmeter' },
+          { title: 'Reviews', category: 'Page', url: '/reviews', subtitle: 'Movies and web series ratings and reflections', meta: '/reviews', keywords: 'reviews movies web series films' },
+          { title: 'Books', category: 'Page', url: '/books', subtitle: 'Reading notes and takeaways', meta: '/books', keywords: 'books reading notes' },
+          { title: 'About Me', category: 'Page', url: '/about', subtitle: 'Background, B.Tech AEIE education, skills, and contact', meta: '/about', keywords: 'about bio contact skills aeie' },
+        ];
+
+        let cachedIndex = null;
+        let currentItems = [];
+        let selectedIndex = 0;
+        let lastFocused = null;
+
+        const escapeHtml = (str) =>
+          String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        async function loadIndex() {
+          if (cachedIndex) return cachedIndex;
           try {
-            localStorage.setItem('theme', next);
-          } catch {}
-          syncButton(next);
+            const res = await fetch('/search.json');
+            if (!res.ok) throw new Error('Failed to load index');
+            cachedIndex = await res.json();
+          } catch {
+            cachedIndex = [];
+          }
+          return cachedIndex;
+        }
+
+        function setSelected(idx) {
+          const rows = resultsEl.querySelectorAll('.spotlight-item');
+          if (!rows.length) {
+            selectedIndex = 0;
+            return;
+          }
+          selectedIndex = ((idx % rows.length) + rows.length) % rows.length;
+          rows.forEach((row, i) => {
+            const active = i === selectedIndex;
+            row.classList.toggle('is-selected', active);
+            row.setAttribute('aria-selected', active ? 'true' : 'false');
+            if (active) row.scrollIntoView({ block: 'nearest' });
+          });
+        }
+
+        function renderItems(query) {
+          const q = query.trim().toLowerCase();
+          const pool = cachedIndex || [];
+
+          if (!q) {
+            const recent = pool.slice(0, 4);
+            currentItems = [...recent, ...quickPages];
+            const recentHtml = recent.length
+              ? `<div class="spotlight-group-label">Latest Entries</div>` +
+                recent
+                  .map(
+                    (item, i) => `
+                  <a href="${escapeHtml(item.url)}" class="spotlight-item ${i === 0 ? 'is-selected' : ''}" role="option" data-idx="${i}">
+                    <div class="spotlight-item-main">
+                      <div class="spotlight-item-top">
+                        <span class="spotlight-cat">${escapeHtml(item.category)}</span>
+                        <span class="spotlight-title">${escapeHtml(item.title)}</span>
+                      </div>
+                      <div class="spotlight-sub">${escapeHtml(item.subtitle)}</div>
+                    </div>
+                    <span class="spotlight-meta">${escapeHtml(item.meta)}</span>
+                  </a>`
+                  )
+                  .join('')
+              : '';
+
+            const pagesHtml =
+              `<div class="spotlight-group-label">Quick Jump</div>` +
+              quickPages
+                .map((page, offset) => {
+                  const idx = recent.length + offset;
+                  return `
+                  <a href="${escapeHtml(page.url)}" class="spotlight-item ${idx === 0 ? 'is-selected' : ''}" role="option" data-idx="${idx}">
+                    <div class="spotlight-item-main">
+                      <div class="spotlight-item-top">
+                        <span class="spotlight-cat">${escapeHtml(page.category)}</span>
+                        <span class="spotlight-title">${escapeHtml(page.title)}</span>
+                      </div>
+                      <div class="spotlight-sub">${escapeHtml(page.subtitle)}</div>
+                    </div>
+                    <span class="spotlight-meta">${escapeHtml(page.meta)}</span>
+                  </a>`;
+                })
+                .join('');
+
+            resultsEl.innerHTML = recentHtml + pagesHtml;
+            selectedIndex = 0;
+            if (statusEl) statusEl.textContent = `${pool.length} indexed`;
+            return;
+          }
+
+          const terms = q.split(/\s+/).filter(Boolean);
+          const allSearchable = [...pool, ...quickPages];
+
+          currentItems = allSearchable
+            .filter((item) => terms.every((t) => item.keywords.includes(t)))
+            .sort((a, b) => {
+              const aTitle = a.title.toLowerCase().includes(q) ? 1 : 0;
+              const bTitle = b.title.toLowerCase().includes(q) ? 1 : 0;
+              return bTitle - aTitle;
+            });
+
+          if (!currentItems.length) {
+            resultsEl.innerHTML = `<div class="spotlight-empty">No matches found for "${escapeHtml(query)}".</div>`;
+            selectedIndex = 0;
+            if (statusEl) statusEl.textContent = '0 matches';
+            return;
+          }
+
+          resultsEl.innerHTML = currentItems
+            .map(
+              (item, i) => `
+              <a href="${escapeHtml(item.url)}" class="spotlight-item ${i === 0 ? 'is-selected' : ''}" role="option" data-idx="${i}">
+                <div class="spotlight-item-main">
+                  <div class="spotlight-item-top">
+                    <span class="spotlight-cat">${escapeHtml(item.category)}</span>
+                    <span class="spotlight-title">${escapeHtml(item.title)}</span>
+                  </div>
+                  <div class="spotlight-sub">${escapeHtml(item.subtitle)}</div>
+                </div>
+                <span class="spotlight-meta">${escapeHtml(item.meta)}</span>
+              </a>`
+            )
+            .join('');
+
+          selectedIndex = 0;
+          if (statusEl) statusEl.textContent = `${currentItems.length} match${currentItems.length === 1 ? '' : 'es'}`;
+        }
+
+        async function openSpotlight() {
+          lastFocused = document.activeElement;
+          backdrop.hidden = false;
+          document.body.style.overflow = 'hidden';
+          input.value = '';
+          if (statusEl) statusEl.textContent = 'Loading...';
+          await loadIndex();
+          renderItems('');
+          requestAnimationFrame(() => input.focus());
+        }
+
+        function closeSpotlight() {
+          if (backdrop.hidden) return;
+          backdrop.hidden = true;
+          document.body.style.overflow = '';
+          if (lastFocused && typeof lastFocused.focus === 'function') {
+            lastFocused.focus();
+          }
+        }
+
+        trigger?.addEventListener('click', openSpotlight);
+        closeBtn?.addEventListener('click', closeSpotlight);
+
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeSpotlight();
+        });
+
+        input.addEventListener('input', () => {
+          renderItems(input.value);
+        });
+
+        resultsEl.addEventListener('mouseover', (e) => {
+          const item = e.target.closest('.spotlight-item');
+          if (!item) return;
+          const idx = parseInt(item.dataset.idx || '0', 10);
+          if (!Number.isNaN(idx) && idx !== selectedIndex) {
+            setSelected(idx);
+          }
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setSelected(selectedIndex + 1);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setSelected(selectedIndex - 1);
+          } else if (e.key === 'Enter') {
+            const activeRow = resultsEl.querySelector('.spotlight-item.is-selected');
+            if (activeRow) {
+              e.preventDefault();
+              window.location.href = activeRow.getAttribute('href');
+            }
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closeSpotlight();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          const isCmdK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
+          if (isCmdK) {
+            e.preventDefault();
+            if (backdrop.hidden) openSpotlight();
+            else closeSpotlight();
+            return;
+          }
+
+          if (e.key === 'Escape' && !backdrop.hidden) {
+            e.preventDefault();
+            closeSpotlight();
+            return;
+          }
+
+          const tag = (e.target && e.target.tagName) || '';
+          const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+          if (e.key === '/' && !isTyping && backdrop.hidden) {
+            e.preventDefault();
+            openSpotlight();
+          }
         });
       })();
     </script>
