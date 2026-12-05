@@ -208,16 +208,6 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
         mask-image: radial-gradient(ellipse 95% 80% at 50% 10%, #000 45%, rgba(0, 0, 0, 0.25) 100%);
       }
 
-      /* Full-Viewport Cursor Light Ribbon Layer */
-      .global-ribbon-canvas {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-        z-index: 0;
-      }
-
       @keyframes pageFadeUp {
         from {
           opacity: 0;
@@ -679,8 +669,6 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
       }
 
       main {
-        position: relative;
-        z-index: 1;
         flex: 1;
         padding: 3.25rem 0 4.75rem;
         animation: pageFadeUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1157,8 +1145,6 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
       }
 
       footer {
-        position: relative;
-        z-index: 1;
         border-top: 1px solid var(--border);
         padding: 1.5rem 0;
         color: var(--muted);
@@ -1233,7 +1219,6 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
           animation: none;
         }
 
-        .global-ribbon-canvas,
         .card::before,
         .post-nav-card::before {
           display: none;
@@ -1256,8 +1241,6 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
     </style>
   </head>
   <body>
-    <canvas id="global-ribbon-canvas" class="global-ribbon-canvas" aria-hidden="true"></canvas>
-
     <header>
       <div class="container nav-inner">
         <a href="/" class="brand">
@@ -1422,198 +1405,8 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
           }
         }
 
-        // Full-Viewport Cursor Light Ribbon
-        function initGlobalRibbon() {
-          if (window.__globalRibbonReady) return;
-          const canvas = document.getElementById('global-ribbon-canvas');
-          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (!canvas || reducedMotion) return;
-
-          window.__globalRibbonReady = true;
-          const ctx = canvas.getContext('2d');
-          const palettes = [
-            { name: 'COBALT', dark: [122, 162, 247], darkAlt: [56, 189, 248], light: [0, 113, 227], lightAlt: [14, 165, 233] },
-            { name: 'LUMINA GOLD', dark: [245, 185, 85], darkAlt: [253, 224, 140], light: [217, 119, 6], lightAlt: [245, 158, 11] },
-            { name: 'EMERALD', dark: [52, 211, 153], darkAlt: [45, 212, 191], light: [5, 150, 105], lightAlt: [13, 148, 136] },
-            { name: 'PRISM VIOLET', dark: [167, 139, 250], darkAlt: [232, 121, 249], light: [124, 58, 237], lightAlt: [192, 38, 211] },
-          ];
-
-          window.__ribbonPaletteIdx = window.__ribbonPaletteIdx || 0;
-          let curColor = [...palettes[window.__ribbonPaletteIdx].dark];
-          let curAlt = [...palettes[window.__ribbonPaletteIdx].darkAlt];
-
-          let width = 0;
-          let height = 0;
-          let dpr = 1;
-          let pointerActive = false;
-          let lastMoveTime = 0;
-          let targetX = 0;
-          let targetY = 0;
-
-          const STRAND_COUNT = 7;
-          const TRAIL_LEN = 34;
-
-          const resizeCanvas = () => {
-            width = Math.max(1, window.innerWidth);
-            height = Math.max(1, window.innerHeight);
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
-            canvas.width = Math.round(width * dpr);
-            canvas.height = Math.round(height * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            if (!pointerActive) {
-              targetX = width * 0.5;
-              targetY = height * 0.42;
-            }
-          };
-
-          resizeCanvas();
-
-          const strands = Array.from({ length: STRAND_COUNT }, (_, i) => {
-            const ratio = i / (STRAND_COUNT - 1);
-            const startX = width * 0.5;
-            const startY = height * 0.42;
-            return {
-              hx: startX,
-              hy: startY,
-              vx: 0,
-              vy: 0,
-              stiffness: 0.13 + ratio * 0.11,
-              damping: 0.72 + (1 - ratio) * 0.07,
-              phase: (ratio - 0.5) * 2.4,
-              spread: (ratio - 0.5) * 26,
-              isAura: i === 0 || i === STRAND_COUNT - 1,
-              points: Array.from({ length: TRAIL_LEN }, () => ({ x: startX, y: startY })),
-            };
-          });
-
-          window.addEventListener(
-            'pointermove',
-            (e) => {
-              targetX = e.clientX;
-              targetY = e.clientY;
-              pointerActive = true;
-              lastMoveTime = performance.now();
-            },
-            { passive: true }
-          );
-
-          document.addEventListener('click', (e) => {
-            if (e.target && e.target.closest && e.target.closest('a, button, input, select, textarea, .card')) return;
-            window.__ribbonPaletteIdx = (window.__ribbonPaletteIdx + 1) % palettes.length;
-            const badge = document.getElementById('spectrum-badge');
-            if (badge) {
-              badge.textContent = `SPECTRUM: ${palettes[window.__ribbonPaletteIdx].name}`;
-            }
-          });
-
-          window.addEventListener('resize', resizeCanvas, { passive: true });
-
-          const lerp = (a, b, t) => a + (b - a) * t;
-
-          function animateRibbon(now) {
-            requestAnimationFrame(animateRibbon);
-            if (document.hidden) return;
-
-            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-            const pal = palettes[window.__ribbonPaletteIdx];
-            const goalMain = isLight ? pal.light : pal.dark;
-            const goalAlt = isLight ? pal.lightAlt : pal.darkAlt;
-
-            for (let c = 0; c < 3; c++) {
-              curColor[c] = lerp(curColor[c], goalMain[c], 0.07);
-              curAlt[c] = lerp(curAlt[c], goalAlt[c], 0.07);
-            }
-
-            if (!pointerActive || now - lastMoveTime > 3800) {
-              const t = now * 0.00085;
-              targetX = width * 0.5 + Math.cos(t) * (width * 0.36);
-              targetY = height * 0.42 + Math.sin(t * 2) * (height * 0.16);
-            }
-
-            ctx.clearRect(0, 0, width, height);
-            ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-
-            const r1 = Math.round(curColor[0]);
-            const g1 = Math.round(curColor[1]);
-            const b1 = Math.round(curColor[2]);
-            const r2 = Math.round(curAlt[0]);
-            const g2 = Math.round(curAlt[1]);
-            const b2 = Math.round(curAlt[2]);
-
-            for (let s = 0; s < strands.length; s++) {
-              const st = strands[s];
-              const wave = Math.sin(now * 0.0022 + st.phase) * 0.45;
-              const ax = (targetX - st.hx) * st.stiffness;
-              const ay = (targetY - st.hy) * st.stiffness;
-              st.vx = (st.vx + ax) * st.damping;
-              st.vy = (st.vy + ay) * st.damping;
-              st.hx += st.vx;
-              st.hy += st.vy;
-
-              const speed = Math.hypot(st.vx, st.vy);
-              const nx = speed > 0.05 ? -st.vy / speed : 0;
-              const ny = speed > 0.05 ? st.vx / speed : 1;
-              const offsetMag = st.spread * Math.min(1.35, 0.32 + speed * 0.045) * (0.7 + wave);
-
-              st.points.push({
-                x: st.hx + nx * offsetMag,
-                y: st.hy + ny * offsetMag,
-              });
-              if (st.points.length > TRAIL_LEN) {
-                st.points.shift();
-              }
-
-              const pts = st.points;
-              if (pts.length < 4) continue;
-
-              ctx.shadowColor = `rgba(${r1}, ${g1}, ${b1}, ${isLight ? 0.22 : 0.48})`;
-              ctx.shadowBlur = st.isAura ? 22 : 10;
-
-              for (let i = 1; i < pts.length - 1; i++) {
-                const t = i / (pts.length - 1);
-                const taper = Math.pow(Math.sin(t * Math.PI), 0.85);
-                if (taper <= 0.02) continue;
-
-                const prevMidX = (pts[i - 1].x + pts[i].x) * 0.5;
-                const prevMidY = (pts[i - 1].y + pts[i].y) * 0.5;
-                const nextMidX = (pts[i].x + pts[i + 1].x) * 0.5;
-                const nextMidY = (pts[i].y + pts[i + 1].y) * 0.5;
-
-                const useAlt = s % 2 === 1;
-                const cr = useAlt ? r2 : r1;
-                const cg = useAlt ? g2 : g1;
-                const cb = useAlt ? b2 : b1;
-
-                const baseAlpha = st.isAura ? (isLight ? 0.075 : 0.11) : isLight ? 0.24 : 0.34;
-                const baseWidth = st.isAura ? 16 : 2.1;
-
-                ctx.beginPath();
-                ctx.moveTo(prevMidX, prevMidY);
-                ctx.quadraticCurveTo(pts[i].x, pts[i].y, nextMidX, nextMidY);
-                ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${(taper * baseAlpha).toFixed(3)})`;
-                ctx.lineWidth = Math.max(0.5, taper * baseWidth);
-                ctx.stroke();
-              }
-            }
-
-            ctx.shadowBlur = 0;
-            ctx.globalCompositeOperation = 'source-over';
-          }
-
-          requestAnimationFrame(animateRibbon);
-        }
-
         function initLayoutControls() {
           updateIstClock();
-          initGlobalRibbon();
-
-          const spectrumNames = ['COBALT', 'LUMINA GOLD', 'EMERALD', 'PRISM VIOLET'];
-          const badge = document.getElementById('spectrum-badge');
-          if (badge) {
-            badge.textContent = `SPECTRUM: ${spectrumNames[window.__ribbonPaletteIdx || 0]}`;
-          }
 
           const btn = document.getElementById('theme-toggle');
           const label = document.getElementById('theme-label');
@@ -1812,7 +1605,7 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
         if (!window.__spotlightGlobalBound) {
           window.__spotlightGlobalBound = true;
 
-          // Tactile cursor-spotlight tracking across cards
+          // Lightweight CSS-only card hover spotlight (~0% idle GPU)
           let glowRaf = false;
           document.addEventListener(
             'pointermove',

@@ -33,11 +33,10 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 ---
 
 <BaseLayout title="Home">
-  <!-- Act 1: Full-Bleed 3-Chapter Scroll-Driven Story Stage -->
+  <!-- Act 1: 3-Chapter Scroll-Driven Story Stage -->
   <section id="scroll-runway" class="scroll-runway" aria-label="Introduction story">
     <div id="scroll-stage" class="scroll-stage">
       <div class="stage-ambient" aria-hidden="true"></div>
-      <canvas id="hero-ribbon-canvas" class="hero-ribbon-canvas" aria-hidden="true"></canvas>
       <div class="stage-ring" aria-hidden="true"></div>
 
       <!-- Chapter 1: Immediate Identity & Direct Entry -->
@@ -71,7 +70,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 
         <div class="scroll-cue" aria-hidden="true">
           <span class="mouse-shell"><span class="mouse-wheel"></span></span>
-          <span>MOVE CURSOR • CLICK TO SHIFT SPECTRUM</span>
+          <span>SCROLL FOR FOCUS & FEATURED BUILD</span>
         </div>
       </div>
 
@@ -162,10 +161,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
           <button type="button" class="hud-step" data-jump="1">02 Focus</button>
           <button type="button" class="hud-step" data-jump="2">03 Featured</button>
         </div>
-        <div class="hud-right">
-          <span id="spectrum-badge" class="spectrum-badge" aria-live="polite">SPECTRUM: COBALT</span>
-          <a href="#highlights" class="hud-skip">Skip to Highlights ↓</a>
-        </div>
+        <a href="#highlights" class="hud-skip">Skip to Highlights ↓</a>
       </div>
     </div>
   </section>
@@ -345,15 +341,11 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     }
 
     const runway = document.getElementById('scroll-runway');
-    const stage = document.getElementById('scroll-stage');
-    const canvas = document.getElementById('hero-ribbon-canvas');
-    const spectrumBadge = document.getElementById('spectrum-badge');
     const chapters = Array.from(document.querySelectorAll('.story-chapter'));
     const steps = Array.from(document.querySelectorAll('.hud-step'));
     const ring = document.querySelector('.stage-ring');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // One-click email copy on bottom CTA
     const homeCopyBtn = document.getElementById('home-copy-email');
     const homeCopyLabel = document.getElementById('home-copy-label');
     if (homeCopyBtn && homeCopyLabel) {
@@ -372,7 +364,6 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
       };
     }
 
-    // Autoplay/pause muted project videos when visible
     const videos = Array.from(document.querySelectorAll('.auto-video'));
     if ('IntersectionObserver' in window && videos.length > 0) {
       const videoObserver = new IntersectionObserver(
@@ -389,212 +380,6 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
         { threshold: 0.35 }
       );
       videos.forEach((v) => videoObserver.observe(v));
-    }
-
-    // Full-Viewport Multi-Filament Cursor Light Ribbon
-    let ribbonRaf = null;
-    let ribbonVisible = true;
-    let ribbonObserver = null;
-    let onPointerMove = null;
-    let onStageClick = null;
-
-    if (canvas && stage && !reducedMotion) {
-      const ctx = canvas.getContext('2d');
-      const palettes = [
-        { name: 'COBALT', dark: [122, 162, 247], darkAlt: [56, 189, 248], light: [0, 113, 227], lightAlt: [14, 165, 233] },
-        { name: 'LUMINA GOLD', dark: [245, 185, 85], darkAlt: [253, 224, 140], light: [217, 119, 6], lightAlt: [245, 158, 11] },
-        { name: 'EMERALD', dark: [52, 211, 153], darkAlt: [45, 212, 191], light: [5, 150, 105], lightAlt: [13, 148, 136] },
-        { name: 'PRISM VIOLET', dark: [167, 139, 250], darkAlt: [232, 121, 249], light: [124, 58, 237], lightAlt: [192, 38, 211] },
-      ];
-
-      let paletteIdx = 0;
-      let curColor = [...palettes[0].dark];
-      let curAlt = [...palettes[0].darkAlt];
-
-      let width = 0;
-      let height = 0;
-      let dpr = 1;
-      let pointerActive = false;
-      let lastMoveTime = 0;
-      let targetX = 0;
-      let targetY = 0;
-
-      const STRAND_COUNT = 7;
-      const TRAIL_LEN = 34;
-
-      const resizeCanvas = () => {
-        const rect = stage.getBoundingClientRect();
-        width = Math.max(1, rect.width);
-        height = Math.max(1, rect.height);
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (!pointerActive) {
-          targetX = width * 0.5;
-          targetY = height * 0.46;
-        }
-      };
-
-      resizeCanvas();
-
-      const strands = Array.from({ length: STRAND_COUNT }, (_, i) => {
-        const ratio = i / (STRAND_COUNT - 1);
-        const startX = width * 0.5;
-        const startY = height * 0.46;
-        return {
-          hx: startX,
-          hy: startY,
-          vx: 0,
-          vy: 0,
-          stiffness: 0.13 + ratio * 0.11,
-          damping: 0.72 + (1 - ratio) * 0.07,
-          phase: (ratio - 0.5) * 2.4,
-          spread: (ratio - 0.5) * 26,
-          isAura: i === 0 || i === STRAND_COUNT - 1,
-          points: Array.from({ length: TRAIL_LEN }, () => ({ x: startX, y: startY })),
-        };
-      });
-
-      onPointerMove = (e) => {
-        if (!ribbonVisible) return;
-        const rect = stage.getBoundingClientRect();
-        targetX = e.clientX - rect.left;
-        targetY = e.clientY - rect.top;
-        pointerActive = true;
-        lastMoveTime = performance.now();
-      };
-
-      onStageClick = (e) => {
-        if (e.target && e.target.closest && e.target.closest('a, button')) return;
-        paletteIdx = (paletteIdx + 1) % palettes.length;
-        if (spectrumBadge) {
-          spectrumBadge.textContent = `SPECTRUM: ${palettes[paletteIdx].name}`;
-        }
-      };
-
-      window.addEventListener('pointermove', onPointerMove, { passive: true });
-      stage.addEventListener('click', onStageClick);
-
-      if ('IntersectionObserver' in window && runway) {
-        ribbonObserver = new IntersectionObserver(
-          (entries) => {
-            ribbonVisible = entries[0]?.isIntersecting ?? true;
-            if (ribbonVisible && !ribbonRaf) {
-              ribbonRaf = requestAnimationFrame(animateRibbon);
-            }
-          },
-          { threshold: 0.02 }
-        );
-        ribbonObserver.observe(runway);
-      }
-
-      const lerp = (a, b, t) => a + (b - a) * t;
-
-      function animateRibbon(now) {
-        if (!ribbonVisible) {
-          ribbonRaf = null;
-          return;
-        }
-        ribbonRaf = requestAnimationFrame(animateRibbon);
-
-        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-        const pal = palettes[paletteIdx];
-        const goalMain = isLight ? pal.light : pal.dark;
-        const goalAlt = isLight ? pal.lightAlt : pal.darkAlt;
-
-        for (let c = 0; c < 3; c++) {
-          curColor[c] = lerp(curColor[c], goalMain[c], 0.07);
-          curAlt[c] = lerp(curAlt[c], goalAlt[c], 0.07);
-        }
-
-        if (!pointerActive || now - lastMoveTime > 3800) {
-          const t = now * 0.00085;
-          targetX = width * 0.5 + Math.cos(t) * Math.min(width * 0.28, 320);
-          targetY = height * 0.45 + Math.sin(t * 2) * Math.min(height * 0.14, 95);
-        }
-
-        ctx.clearRect(0, 0, width, height);
-        ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-
-        const r1 = Math.round(curColor[0]);
-        const g1 = Math.round(curColor[1]);
-        const b1 = Math.round(curColor[2]);
-        const r2 = Math.round(curAlt[0]);
-        const g2 = Math.round(curAlt[1]);
-        const b2 = Math.round(curAlt[2]);
-
-        for (let s = 0; s < strands.length; s++) {
-          const st = strands[s];
-          const wave = Math.sin(now * 0.0022 + st.phase) * 0.45;
-          const ax = (targetX - st.hx) * st.stiffness;
-          const ay = (targetY - st.hy) * st.stiffness;
-          st.vx = (st.vx + ax) * st.damping;
-          st.vy = (st.vy + ay) * st.damping;
-          st.hx += st.vx;
-          st.hy += st.vy;
-
-          const speed = Math.hypot(st.vx, st.vy);
-          const nx = speed > 0.05 ? -st.vy / speed : 0;
-          const ny = speed > 0.05 ? st.vx / speed : 1;
-          const offsetMag = st.spread * Math.min(1.35, 0.32 + speed * 0.045) * (0.7 + wave);
-
-          st.points.push({
-            x: st.hx + nx * offsetMag,
-            y: st.hy + ny * offsetMag,
-          });
-          if (st.points.length > TRAIL_LEN) {
-            st.points.shift();
-          }
-
-          const pts = st.points;
-          if (pts.length < 4) continue;
-
-          ctx.shadowColor = `rgba(${r1}, ${g1}, ${b1}, ${isLight ? 0.22 : 0.48})`;
-          ctx.shadowBlur = st.isAura ? 22 : 10;
-
-          for (let i = 1; i < pts.length - 1; i++) {
-            const t = i / (pts.length - 1);
-            const taper = Math.pow(Math.sin(t * Math.PI), 0.85);
-            if (taper <= 0.02) continue;
-
-            const prevMidX = (pts[i - 1].x + pts[i].x) * 0.5;
-            const prevMidY = (pts[i - 1].y + pts[i].y) * 0.5;
-            const nextMidX = (pts[i].x + pts[i + 1].x) * 0.5;
-            const nextMidY = (pts[i].y + pts[i + 1].y) * 0.5;
-
-            const useAlt = s % 2 === 1;
-            const cr = useAlt ? r2 : r1;
-            const cg = useAlt ? g2 : g1;
-            const cb = useAlt ? b2 : b1;
-
-            const baseAlpha = st.isAura ? (isLight ? 0.075 : 0.11) : isLight ? 0.24 : 0.34;
-            const baseWidth = st.isAura ? 16 : 2.1;
-
-            ctx.beginPath();
-            ctx.moveTo(prevMidX, prevMidY);
-            ctx.quadraticCurveTo(pts[i].x, pts[i].y, nextMidX, nextMidY);
-            ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${(taper * baseAlpha).toFixed(3)})`;
-            ctx.lineWidth = Math.max(0.5, taper * baseWidth);
-            ctx.stroke();
-          }
-        }
-
-        ctx.shadowBlur = 0;
-        ctx.globalCompositeOperation = 'source-over';
-      }
-
-      window.addEventListener('resize', resizeCanvas, { passive: true });
-      ribbonRaf = requestAnimationFrame(animateRibbon);
-      window.__cleanupRibbon = () => {
-        if (ribbonRaf) cancelAnimationFrame(ribbonRaf);
-        ribbonObserver?.disconnect();
-        window.removeEventListener('resize', resizeCanvas);
-        if (onPointerMove) window.removeEventListener('pointermove', onPointerMove);
-        if (onStageClick) stage.removeEventListener('click', onStageClick);
-      };
     }
 
     if (!runway || chapters.length < 3 || reducedMotion) return;
@@ -682,7 +467,6 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     window.__cleanupHomeScroll = () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
-      window.__cleanupRibbon?.();
     };
 
     renderStage();
@@ -690,12 +474,9 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 </script>
 
 <style>
-  /* Full-viewport breakout so the ribbon canvas reaches both screen edges */
   .scroll-runway {
     position: relative;
     height: 260vh;
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
     margin-top: -1.5rem;
     margin-bottom: 3.5rem;
   }
@@ -703,22 +484,11 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
   .scroll-stage {
     position: sticky;
     top: 64px;
-    width: 100%;
     height: calc(100vh - 64px);
     min-height: 540px;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-  }
-
-  .hero-ribbon-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 0;
   }
 
   .stage-ambient {
@@ -750,10 +520,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
   .story-chapter {
     position: absolute;
     inset: 0;
-    width: 100%;
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 0 2rem 3.2rem;
+    padding-bottom: 3.2rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1097,57 +864,17 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     color: var(--accent);
   }
 
-  /* Stage Bottom HUD aligned to 1120px content container */
   .stage-hud {
     position: absolute;
     bottom: 1rem;
     left: 0;
     right: 0;
-    width: 100%;
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 0 2rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
     flex-wrap: wrap;
     z-index: 2;
-  }
-
-  @media (max-width: 640px) {
-    .story-chapter {
-      padding: 0 1.25rem 3.2rem;
-    }
-
-    .stage-hud {
-      padding: 0 1.25rem;
-    }
-  }
-
-  .hud-right {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    flex-wrap: wrap;
-  }
-
-  .spectrum-badge {
-    font-family: var(--font-mono);
-    font-size: 0.71rem;
-    letter-spacing: 0.05em;
-    color: var(--accent);
-    background: var(--hud-bg);
-    border: 1px solid var(--border);
-    padding: 0.32rem 0.72rem;
-    border-radius: 999px;
-    backdrop-filter: blur(10px);
-  }
-
-  @media (max-width: 640px) {
-    .spectrum-badge {
-      display: none;
-    }
   }
 
   .hud-dots {
@@ -1220,8 +947,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     }
 
     .stage-hud,
-    .scroll-cue,
-    .hero-ribbon-canvas {
+    .scroll-cue {
       display: none;
     }
   }
