@@ -1,4 +1,5 @@
 ﻿---
+import { ClientRouter } from 'astro:transitions';
 import profile from '../data/profile.json';
 
 interface Props {
@@ -27,16 +28,24 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" type="application/rss+xml" title={`${profile.name} RSS Feed`} href="/rss.xml" />
+    <ClientRouter />
 
-    <!-- Prevent theme flash before first paint -->
+    <!-- Prevent theme flash before first paint and across View Transitions -->
     <script is:inline>
       (() => {
-        try {
-          const saved = localStorage.getItem('theme');
-          const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
-          document.documentElement.setAttribute('data-theme', theme);
-        } catch {
-          document.documentElement.setAttribute('data-theme', 'dark');
+        const applyTheme = () => {
+          try {
+            const saved = localStorage.getItem('theme');
+            const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+          } catch {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        };
+        applyTheme();
+        if (!window.__themeSwapBound) {
+          window.__themeSwapBound = true;
+          document.addEventListener('astro:after-swap', applyTheme);
         }
       })();
     </script>
@@ -1281,40 +1290,6 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
 
     <script is:inline>
       (() => {
-        // Theme Toggle
-        const btn = document.getElementById('theme-toggle');
-        const label = document.getElementById('theme-label');
-        if (btn) {
-          const syncButton = (theme) => {
-            const isLight = theme === 'light';
-            btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
-            btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
-            if (label) label.textContent = isLight ? 'Dark' : 'Light';
-          };
-
-          syncButton(document.documentElement.getAttribute('data-theme') || 'dark');
-
-          btn.addEventListener('click', () => {
-            const current = document.documentElement.getAttribute('data-theme') || 'dark';
-            const next = current === 'light' ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', next);
-            try {
-              localStorage.setItem('theme', next);
-            } catch {}
-            syncButton(next);
-          });
-        }
-
-        // Ctrl + K Spotlight Search Modal
-        const trigger = document.getElementById('search-trigger');
-        const backdrop = document.getElementById('spotlight-backdrop');
-        const input = document.getElementById('spotlight-input');
-        const resultsEl = document.getElementById('spotlight-results');
-        const closeBtn = document.getElementById('spotlight-close');
-        const statusEl = document.getElementById('spotlight-status');
-
-        if (!backdrop || !input || !resultsEl) return;
-
         const quickPages = [
           { title: 'Projects', category: 'Page', url: '/projects', subtitle: 'Hardware builds, local AI tools, and circuit experiments', meta: '/projects', keywords: 'projects hardware esp32 rainmeter' },
           { title: 'Reviews', category: 'Page', url: '/reviews', subtitle: 'Movies and web series ratings and reflections', meta: '/reviews', keywords: 'reviews movies web series films' },
@@ -1346,191 +1321,229 @@ const pageTitle = title === 'Home' ? `${profile.name} — ${profile.role}` : `${
           return cachedIndex;
         }
 
-        function setSelected(idx) {
-          const rows = resultsEl.querySelectorAll('.spotlight-item');
-          if (!rows.length) {
-            selectedIndex = 0;
-            return;
-          }
-          selectedIndex = ((idx % rows.length) + rows.length) % rows.length;
-          rows.forEach((row, i) => {
-            const active = i === selectedIndex;
-            row.classList.toggle('is-selected', active);
-            row.setAttribute('aria-selected', active ? 'true' : 'false');
-            if (active) row.scrollIntoView({ block: 'nearest' });
-          });
-        }
+        function initLayoutControls() {
+          const btn = document.getElementById('theme-toggle');
+          const label = document.getElementById('theme-label');
+          if (btn) {
+            const syncButton = (theme) => {
+              const isLight = theme === 'light';
+              btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+              btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+              if (label) label.textContent = isLight ? 'Dark' : 'Light';
+            };
 
-        function renderItems(query) {
-          const q = query.trim().toLowerCase();
-          const pool = cachedIndex || [];
+            syncButton(document.documentElement.getAttribute('data-theme') || 'dark');
 
-          if (!q) {
-            const recent = pool.slice(0, 4);
-            currentItems = [...recent, ...quickPages];
-            const recentHtml = recent.length
-              ? `<div class="spotlight-group-label">Latest Entries</div>` +
-                recent
-                  .map(
-                    (item, i) => `
-                  <a href="${escapeHtml(item.url)}" class="spotlight-item ${i === 0 ? 'is-selected' : ''}" role="option" data-idx="${i}">
-                    <div class="spotlight-item-main">
-                      <div class="spotlight-item-top">
-                        <span class="spotlight-cat">${escapeHtml(item.category)}</span>
-                        <span class="spotlight-title">${escapeHtml(item.title)}</span>
-                      </div>
-                      <div class="spotlight-sub">${escapeHtml(item.subtitle)}</div>
-                    </div>
-                    <span class="spotlight-meta">${escapeHtml(item.meta)}</span>
-                  </a>`
-                  )
-                  .join('')
-              : '';
-
-            const pagesHtml =
-              `<div class="spotlight-group-label">Quick Jump</div>` +
-              quickPages
-                .map((page, offset) => {
-                  const idx = recent.length + offset;
-                  return `
-                  <a href="${escapeHtml(page.url)}" class="spotlight-item ${idx === 0 ? 'is-selected' : ''}" role="option" data-idx="${idx}">
-                    <div class="spotlight-item-main">
-                      <div class="spotlight-item-top">
-                        <span class="spotlight-cat">${escapeHtml(page.category)}</span>
-                        <span class="spotlight-title">${escapeHtml(page.title)}</span>
-                      </div>
-                      <div class="spotlight-sub">${escapeHtml(page.subtitle)}</div>
-                    </div>
-                    <span class="spotlight-meta">${escapeHtml(page.meta)}</span>
-                  </a>`;
-                })
-                .join('');
-
-            resultsEl.innerHTML = recentHtml + pagesHtml;
-            selectedIndex = 0;
-            if (statusEl) statusEl.textContent = `${pool.length} indexed`;
-            return;
+            btn.onclick = () => {
+              const current = document.documentElement.getAttribute('data-theme') || 'dark';
+              const next = current === 'light' ? 'dark' : 'light';
+              document.documentElement.setAttribute('data-theme', next);
+              try {
+                localStorage.setItem('theme', next);
+              } catch {}
+              syncButton(next);
+            };
           }
 
-          const terms = q.split(/\s+/).filter(Boolean);
-          const allSearchable = [...pool, ...quickPages];
+          const trigger = document.getElementById('search-trigger');
+          const backdrop = document.getElementById('spotlight-backdrop');
+          const input = document.getElementById('spotlight-input');
+          const resultsEl = document.getElementById('spotlight-results');
+          const closeBtn = document.getElementById('spotlight-close');
+          const statusEl = document.getElementById('spotlight-status');
 
-          currentItems = allSearchable
-            .filter((item) => terms.every((t) => item.keywords.includes(t)))
-            .sort((a, b) => {
-              const aTitle = a.title.toLowerCase().includes(q) ? 1 : 0;
-              const bTitle = b.title.toLowerCase().includes(q) ? 1 : 0;
-              return bTitle - aTitle;
-            });
+          if (!backdrop || !input || !resultsEl) return;
 
-          if (!currentItems.length) {
-            resultsEl.innerHTML = `<div class="spotlight-empty">No matches found for "${escapeHtml(query)}".</div>`;
-            selectedIndex = 0;
-            if (statusEl) statusEl.textContent = '0 matches';
-            return;
-          }
-
-          resultsEl.innerHTML = currentItems
-            .map(
-              (item, i) => `
-              <a href="${escapeHtml(item.url)}" class="spotlight-item ${i === 0 ? 'is-selected' : ''}" role="option" data-idx="${i}">
-                <div class="spotlight-item-main">
-                  <div class="spotlight-item-top">
-                    <span class="spotlight-cat">${escapeHtml(item.category)}</span>
-                    <span class="spotlight-title">${escapeHtml(item.title)}</span>
-                  </div>
-                  <div class="spotlight-sub">${escapeHtml(item.subtitle)}</div>
-                </div>
-                <span class="spotlight-meta">${escapeHtml(item.meta)}</span>
-              </a>`
-            )
-            .join('');
-
-          selectedIndex = 0;
-          if (statusEl) statusEl.textContent = `${currentItems.length} match${currentItems.length === 1 ? '' : 'es'}`;
-        }
-
-        async function openSpotlight() {
-          lastFocused = document.activeElement;
-          backdrop.hidden = false;
-          document.body.style.overflow = 'hidden';
-          input.value = '';
-          if (statusEl) statusEl.textContent = 'Loading...';
-          await loadIndex();
-          renderItems('');
-          requestAnimationFrame(() => input.focus());
-        }
-
-        function closeSpotlight() {
-          if (backdrop.hidden) return;
-          backdrop.hidden = true;
-          document.body.style.overflow = '';
-          if (lastFocused && typeof lastFocused.focus === 'function') {
-            lastFocused.focus();
-          }
-        }
-
-        trigger?.addEventListener('click', openSpotlight);
-        closeBtn?.addEventListener('click', closeSpotlight);
-
-        backdrop.addEventListener('click', (e) => {
-          if (e.target === backdrop) closeSpotlight();
-        });
-
-        input.addEventListener('input', () => {
-          renderItems(input.value);
-        });
-
-        resultsEl.addEventListener('mouseover', (e) => {
-          const item = e.target.closest('.spotlight-item');
-          if (!item) return;
-          const idx = parseInt(item.dataset.idx || '0', 10);
-          if (!Number.isNaN(idx) && idx !== selectedIndex) {
-            setSelected(idx);
-          }
-        });
-
-        input.addEventListener('keydown', (e) => {
-          if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            setSelected(selectedIndex + 1);
-          } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            setSelected(selectedIndex - 1);
-          } else if (e.key === 'Enter') {
-            const activeRow = resultsEl.querySelector('.spotlight-item.is-selected');
-            if (activeRow) {
-              e.preventDefault();
-              window.location.href = activeRow.getAttribute('href');
+          const setSelected = (idx) => {
+            const rows = resultsEl.querySelectorAll('.spotlight-item');
+            if (!rows.length) {
+              selectedIndex = 0;
+              return;
             }
-          } else if (e.key === 'Escape') {
-            e.preventDefault();
-            closeSpotlight();
-          }
-        });
+            selectedIndex = ((idx % rows.length) + rows.length) % rows.length;
+            rows.forEach((row, i) => {
+              const active = i === selectedIndex;
+              row.classList.toggle('is-selected', active);
+              row.setAttribute('aria-selected', active ? 'true' : 'false');
+              if (active) row.scrollIntoView({ block: 'nearest' });
+            });
+          };
 
-        document.addEventListener('keydown', (e) => {
-          const isCmdK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
-          if (isCmdK) {
-            e.preventDefault();
-            if (backdrop.hidden) openSpotlight();
-            else closeSpotlight();
-            return;
-          }
+          const renderItems = (query) => {
+            const q = query.trim().toLowerCase();
+            const pool = cachedIndex || [];
 
-          if (e.key === 'Escape' && !backdrop.hidden) {
-            e.preventDefault();
-            closeSpotlight();
-            return;
-          }
+            if (!q) {
+              const recent = pool.slice(0, 4);
+              currentItems = [...recent, ...quickPages];
+              const recentHtml = recent.length
+                ? `<div class="spotlight-group-label">Latest Entries</div>` +
+                  recent
+                    .map(
+                      (item, i) => `
+                    <a href="${escapeHtml(item.url)}" class="spotlight-item ${i === 0 ? 'is-selected' : ''}" role="option" data-idx="${i}">
+                      <div class="spotlight-item-main">
+                        <div class="spotlight-item-top">
+                          <span class="spotlight-cat">${escapeHtml(item.category)}</span>
+                          <span class="spotlight-title">${escapeHtml(item.title)}</span>
+                        </div>
+                        <div class="spotlight-sub">${escapeHtml(item.subtitle)}</div>
+                      </div>
+                      <span class="spotlight-meta">${escapeHtml(item.meta)}</span>
+                    </a>`
+                    )
+                    .join('')
+                : '';
 
-          const tag = (e.target && e.target.tagName) || '';
-          const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
-          if (e.key === '/' && !isTyping && backdrop.hidden) {
-            e.preventDefault();
-            openSpotlight();
-          }
-        });
+              const pagesHtml =
+                `<div class="spotlight-group-label">Quick Jump</div>` +
+                quickPages
+                  .map((page, offset) => {
+                    const idx = recent.length + offset;
+                    return `
+                    <a href="${escapeHtml(page.url)}" class="spotlight-item ${idx === 0 ? 'is-selected' : ''}" role="option" data-idx="${idx}">
+                      <div class="spotlight-item-main">
+                        <div class="spotlight-item-top">
+                          <span class="spotlight-cat">${escapeHtml(page.category)}</span>
+                          <span class="spotlight-title">${escapeHtml(page.title)}</span>
+                        </div>
+                        <div class="spotlight-sub">${escapeHtml(page.subtitle)}</div>
+                      </div>
+                      <span class="spotlight-meta">${escapeHtml(page.meta)}</span>
+                    </a>`;
+                  })
+                  .join('');
+
+              resultsEl.innerHTML = recentHtml + pagesHtml;
+              selectedIndex = 0;
+              if (statusEl) statusEl.textContent = `${pool.length} indexed`;
+              return;
+            }
+
+            const terms = q.split(/\s+/).filter(Boolean);
+            const allSearchable = [...pool, ...quickPages];
+
+            currentItems = allSearchable
+              .filter((item) => terms.every((t) => item.keywords.includes(t)))
+              .sort((a, b) => {
+                const aTitle = a.title.toLowerCase().includes(q) ? 1 : 0;
+                const bTitle = b.title.toLowerCase().includes(q) ? 1 : 0;
+                return bTitle - aTitle;
+              });
+
+            if (!currentItems.length) {
+              resultsEl.innerHTML = `<div class="spotlight-empty">No matches found for "${escapeHtml(query)}".</div>`;
+              selectedIndex = 0;
+              if (statusEl) statusEl.textContent = '0 matches';
+              return;
+            }
+
+            resultsEl.innerHTML = currentItems
+              .map(
+                (item, i) => `
+                <a href="${escapeHtml(item.url)}" class="spotlight-item ${i === 0 ? 'is-selected' : ''}" role="option" data-idx="${i}">
+                  <div class="spotlight-item-main">
+                    <div class="spotlight-item-top">
+                      <span class="spotlight-cat">${escapeHtml(item.category)}</span>
+                      <span class="spotlight-title">${escapeHtml(item.title)}</span>
+                    </div>
+                    <div class="spotlight-sub">${escapeHtml(item.subtitle)}</div>
+                  </div>
+                  <span class="spotlight-meta">${escapeHtml(item.meta)}</span>
+                </a>`
+              )
+              .join('');
+
+            selectedIndex = 0;
+            if (statusEl) statusEl.textContent = `${currentItems.length} match${currentItems.length === 1 ? '' : 'es'}`;
+          };
+
+          window.__openSpotlight = async () => {
+            lastFocused = document.activeElement;
+            backdrop.hidden = false;
+            document.body.style.overflow = 'hidden';
+            input.value = '';
+            if (statusEl) statusEl.textContent = 'Loading...';
+            await loadIndex();
+            renderItems('');
+            requestAnimationFrame(() => input.focus());
+          };
+
+          window.__closeSpotlight = () => {
+            if (backdrop.hidden) return;
+            backdrop.hidden = true;
+            document.body.style.overflow = '';
+            if (lastFocused && typeof lastFocused.focus === 'function') {
+              lastFocused.focus();
+            }
+          };
+
+          if (trigger) trigger.onclick = window.__openSpotlight;
+          if (closeBtn) closeBtn.onclick = window.__closeSpotlight;
+
+          backdrop.onclick = (e) => {
+            if (e.target === backdrop) window.__closeSpotlight();
+          };
+
+          input.oninput = () => renderItems(input.value);
+
+          resultsEl.onmouseover = (e) => {
+            const item = e.target.closest('.spotlight-item');
+            if (!item) return;
+            const idx = parseInt(item.dataset.idx || '0', 10);
+            if (!Number.isNaN(idx) && idx !== selectedIndex) {
+              setSelected(idx);
+            }
+          };
+
+          input.onkeydown = (e) => {
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              setSelected(selectedIndex + 1);
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              setSelected(selectedIndex - 1);
+            } else if (e.key === 'Enter') {
+              const activeRow = resultsEl.querySelector('.spotlight-item.is-selected');
+              if (activeRow) {
+                e.preventDefault();
+                window.location.href = activeRow.getAttribute('href');
+              }
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              window.__closeSpotlight();
+            }
+          };
+        }
+
+        if (!window.__spotlightGlobalBound) {
+          window.__spotlightGlobalBound = true;
+          document.addEventListener('keydown', (e) => {
+            const backdrop = document.getElementById('spotlight-backdrop');
+            if (!backdrop) return;
+            const isCmdK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
+            if (isCmdK) {
+              e.preventDefault();
+              if (backdrop.hidden) window.__openSpotlight?.();
+              else window.__closeSpotlight?.();
+              return;
+            }
+            if (e.key === 'Escape' && !backdrop.hidden) {
+              e.preventDefault();
+              window.__closeSpotlight?.();
+              return;
+            }
+            const tag = (e.target && e.target.tagName) || '';
+            const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+            if (e.key === '/' && !isTyping && backdrop.hidden) {
+              e.preventDefault();
+              window.__openSpotlight?.();
+            }
+          });
+          document.addEventListener('astro:page-load', initLayoutControls);
+        }
+
+        initLayoutControls();
       })();
     </script>
   </body>
