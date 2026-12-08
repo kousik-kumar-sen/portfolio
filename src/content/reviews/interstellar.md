@@ -1,10 +1,11 @@
-﻿---
+---
 title: "Interstellar"
 year: 2014
 type: "Movie"
 genre: ["Sci-Fi", "Drama", "Adventure"]
 rating: 9.4
 verdict: "Relativistic physics, practical IMAX framing, and Hans Zimmer's pipe-organ score fused into modern sci-fi cinema at its peak."
+cover: "/images/covers/interstellar.webp"
 date: 2026-12-02
 ---
 
