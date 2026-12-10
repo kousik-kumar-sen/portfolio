@@ -1,0 +1,355 @@
+---
+interface Props {
+  name: string;
+  role: string;
+  tagline: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  cutoutSrc?: string;
+  cutoutAlt?: string;
+}
+
+const {
+  name,
+  role,
+  tagline,
+  githubUrl,
+  linkedinUrl,
+  cutoutSrc,
+  cutoutAlt = `${name} desk portrait`,
+} = Astro.props;
+
+const firstName = name.split(' ')[0].toUpperCase();
+---
+
+<section id="nb-hero-runway" class="hero-runway" aria-label="Introduction showcase">
+  <div class="hero-sticky">
+    <!-- Top Sticker Bar -->
+    <div class="hero-hud-top">
+      <span class="sticker">2nd-Year B.Tech AEIE · HIT Haldia</span>
+      <span class="sticker sticker-yellow" id="nb-scroll-sticker">SCROLL DEPTH: 0%</span>
+    </div>
+
+    <!-- Layer 1: Dotted Warm Background + Tilted Yellow Stripe -->
+    <div class="h1-bg-dots" id="nb-h1-dots" aria-hidden="true"></div>
+    <div class="h1-stripe" id="nb-h1-stripe" aria-hidden="true"></div>
+
+    <!-- Layer 2: Giant Headline Sandwiched BEHIND Foreground Cutout -->
+    <div class="h1-text-layer" id="nb-h1-text">
+      <h1 class="nb-giant">{firstName}</h1>
+    </div>
+
+    <!-- Layer 3: Bold Neo-Brutalist Desk / Portrait Cutout (Pinned Bottom) -->
+    <div class="h1-subject-layer" id="nb-h1-fg">
+      {cutoutSrc ? (
+        <img src={cutoutSrc} alt={cutoutAlt} class="nb-cutout-photo" loading="eager" decoding="async" />
+      ) : (
+        <svg viewBox="0 0 900 470" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Left Retro Oscilloscope Monitor -->
+          <rect x="82" y="218" width="166" height="114" rx="8" fill="#8ECAE6" stroke="#111111" stroke-width="5" />
+          <rect x="98" y="234" width="134" height="76" rx="4" fill="#111111" />
+          <path d="M108 272 L128 272 L140 248 L154 294 L168 256 L182 286 L196 272 L222 272" stroke="#8CE99A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="148" y="332" width="32" height="36" fill="#FFD84D" stroke="#111111" stroke-width="4" />
+
+          <!-- Right Synth / Breadboard Block -->
+          <rect x="656" y="276" width="144" height="92" rx="8" fill="#8CE99A" stroke="#111111" stroke-width="5" />
+          <circle cx="688" cy="304" r="9" fill="#FF5A52" stroke="#111111" stroke-width="3" />
+          <circle cx="718" cy="304" r="9" fill="#FFD84D" stroke="#111111" stroke-width="3" />
+          <rect x="678" y="328" width="100" height="12" rx="3" fill="#FFFFFF" stroke="#111111" stroke-width="3" />
+
+          <!-- Center Builder Cutout Silhouette (Masks KOUSIK behind it) -->
+          <path d="M276 470 C282 344 334 282 394 266 L506 266 C566 282 618 344 624 470 Z" fill="#FF5A52" stroke="#111111" stroke-width="6" />
+          <path d="M402 266 L450 326 L498 266" fill="#FFD84D" stroke="#111111" stroke-width="5" stroke-linejoin="round" />
+          <rect x="424" y="210" width="52" height="60" rx="16" fill="#FFF8EB" stroke="#111111" stroke-width="5" />
+          <!-- Chunky Headphones -->
+          <path d="M380 166 C380 98 520 98 520 166" stroke="#111111" stroke-width="11" stroke-linecap="round" />
+          <rect x="366" y="152" width="24" height="48" rx="8" fill="#FFD84D" stroke="#111111" stroke-width="5" />
+          <rect x="510" y="152" width="24" height="48" rx="8" fill="#FFD84D" stroke="#111111" stroke-width="5" />
+          <ellipse cx="450" cy="176" rx="56" ry="64" fill="#111111" stroke="#111111" stroke-width="5" />
+          <!-- Bold Glasses -->
+          <rect x="406" y="162" width="36" height="20" rx="5" fill="#8ECAE6" stroke="#FFFFFF" stroke-width="3" />
+          <rect x="458" y="162" width="36" height="20" rx="5" fill="#8ECAE6" stroke="#FFFFFF" stroke-width="3" />
+          <line x1="442" y1="172" x2="458" y2="172" stroke="#FFFFFF" stroke-width="3" />
+
+          <!-- Bottom Pinned Desk Bar -->
+          <rect x="40" y="366" width="820" height="104" fill="#111111" />
+          <rect x="326" y="340" width="248" height="28" rx="5" fill="#FFFFFF" stroke="#111111" stroke-width="5" />
+          <rect x="386" y="349" width="128" height="9" rx="3" fill="#FF5A52" />
+        </svg>
+      )}
+    </div>
+
+    <!-- Bottom Clickable Action Dock -->
+    <div class="hero-hud-bottom">
+      <div class="nb-dock">
+        <div class="dock-copy">
+          <div class="dock-role">{role}</div>
+          <p class="dock-sub">{tagline}</p>
+        </div>
+        <div class="btn-row">
+          <a href="/projects" class="btn btn-primary">Explore Projects &rarr;</a>
+          <a href="/about" class="btn btn-mint">About Me</a>
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="btn btn-yellow">GitHub</a>
+          <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    function initNeoBrutalHero() {
+      if (typeof window.__cleanupNbHero === 'function') {
+        window.__cleanupNbHero();
+        window.__cleanupNbHero = null;
+      }
+
+      const runway = document.getElementById('nb-hero-runway');
+      if (!runway) return;
+
+      const sticker = document.getElementById('nb-scroll-sticker');
+      const dots = document.getElementById('nb-h1-dots');
+      const stripe = document.getElementById('nb-h1-stripe');
+      const text = document.getElementById('nb-h1-text');
+      const fg = document.getElementById('nb-h1-fg');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let raf = false;
+      function updateDepth() {
+        raf = false;
+        const rect = runway.getBoundingClientRect();
+        const maxScroll = Math.max(1, runway.offsetHeight - window.innerHeight);
+        const p = Math.min(1, Math.max(0, -rect.top / maxScroll));
+
+        if (sticker) sticker.textContent = `SCROLL DEPTH: ${Math.round(p * 100)}%`;
+        if (reducedMotion) return;
+
+        if (dots) dots.style.transform = `translate3d(0, ${(p * 24).toFixed(1)}px, 0)`;
+        if (stripe) stripe.style.transform = `rotate(${(-2 + p * 3.5).toFixed(2)}deg) translate3d(0, ${(p * 26).toFixed(1)}px, 0)`;
+        if (text) text.style.transform = `translate3d(0, ${(p * 138).toFixed(1)}px, 0) scale(${(1 - p * 0.08).toFixed(3)})`;
+        if (fg) fg.style.transform = `translateX(-50%) scale(${(1 + p * 0.09).toFixed(3)}) translate3d(0, ${(p * 8).toFixed(1)}px, 0)`;
+      }
+
+      const onScroll = () => {
+        if (!raf) {
+          raf = true;
+          requestAnimationFrame(updateDepth);
+        }
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+
+      window.__cleanupNbHero = () => {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+      };
+
+      updateDepth();
+    }
+
+    if (!window.__nbHeroBound) {
+      window.__nbHeroBound = true;
+      document.addEventListener('astro:page-load', initNeoBrutalHero);
+    }
+
+    initNeoBrutalHero();
+  })();
+</script>
+
+<style>
+  .hero-runway {
+    position: relative;
+    height: 155vh;
+    border-bottom: 3px solid var(--outline);
+    background: var(--stage-bg);
+  }
+
+  .hero-sticky {
+    position: sticky;
+    top: 69px;
+    height: calc(100vh - 69px);
+    min-height: 560px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hero-hud-top {
+    position: relative;
+    z-index: 25;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    pointer-events: none;
+  }
+
+  .sticker {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 2px solid var(--outline);
+    border-radius: 5px;
+    background: var(--mint);
+    color: var(--ink);
+    box-shadow: 2px 2px 0px var(--shadow-col);
+  }
+
+  .sticker-yellow {
+    background: var(--yellow);
+  }
+
+  .h1-bg-dots {
+    position: absolute;
+    inset: -4%;
+    background-color: var(--stage-bg);
+    background-image: radial-gradient(var(--outline) 1.5px, transparent 1.5px);
+    background-size: 26px 26px;
+    opacity: 0.14;
+    z-index: 1;
+    will-change: transform;
+  }
+
+  .h1-stripe {
+    position: absolute;
+    top: 14%;
+    left: -8%;
+    right: -8%;
+    height: 28%;
+    background: var(--yellow);
+    border-top: 3px solid var(--outline);
+    border-bottom: 3px solid var(--outline);
+    transform: rotate(-2deg);
+    z-index: 2;
+    will-change: transform;
+  }
+
+  .h1-text-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 16vh;
+    z-index: 6;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .nb-giant {
+    font-family: var(--font-display);
+    font-size: clamp(4.2rem, 16vw, 13rem);
+    line-height: 0.88;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-shadow: 6px 6px 0px var(--coral);
+    user-select: none;
+  }
+
+  .h1-subject-layer {
+    position: absolute;
+    left: 50%;
+    bottom: -16px;
+    transform: translateX(-50%);
+    width: min(800px, 95vw);
+    z-index: 12;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .h1-subject-layer svg,
+  .nb-cutout-photo {
+    width: 100%;
+    height: auto;
+    max-height: 60vh;
+    object-fit: contain;
+    object-position: bottom center;
+    display: block;
+  }
+
+  .hero-hud-bottom {
+    position: relative;
+    z-index: 25;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 24px 20px;
+    pointer-events: none;
+  }
+
+  .nb-dock {
+    background: var(--paper);
+    border: 3px solid var(--outline);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px 22px;
+    flex-wrap: wrap;
+    pointer-events: auto;
+  }
+
+  .dock-copy {
+    max-width: 52ch;
+  }
+
+  .dock-role {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--coral);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .dock-sub {
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 640px) {
+    .hero-hud-top {
+      padding: 12px 16px;
+    }
+
+    .hero-hud-bottom {
+      padding: 0 16px 14px;
+    }
+
+    .nb-dock {
+      padding: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-runway {
+      height: auto;
+    }
+
+    .hero-sticky {
+      position: relative;
+      top: 0;
+      height: 620px;
+    }
+  }
+</style>
