@@ -55,4 +55,4 @@ auto-lrc publish --track "Song Title" --artist "Artist Name" --audio "song.mp3" 
 ```
 
 ## Live Proof
-This alignment engine powers real-world regional synced-lyrics contributions published to LRCLIB and archived openly in my [bengali-synced-lyrics](https://github.com/kousik-kumar-sen/bengali-synced-lyrics) repository.
+This alignment engine powers real-world multilingual Indian synced-lyrics contributions (Bengali, Hindi, and more) published to LRCLIB and archived openly in my [synced-lyrics-archive](https://github.com/kousik-kumar-sen/synced-lyrics-archive) repository.
