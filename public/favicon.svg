@@ -1,4 +1,8 @@
 ﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0f1117" stroke="#262c36" stroke-width="3"/>
-  <text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" fill="#7aa2f7" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="34">K</text>
+  
+  <rect x="10" y="10" width="50" height="50" rx="10" fill="#111111" />
+  
+  <rect x="4" y="4" width="50" height="50" rx="10" fill="#FFD84D" stroke="#111111" stroke-width="5" />
+  
+  <path d="M18 16h8v11l10-11h10L34 29l13 15H37L26 31v13h-8V16z" fill="#111111" />
 </svg>
