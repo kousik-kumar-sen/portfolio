@@ -12,8 +12,11 @@ const [projects, reviews, books] = await Promise.all([
   getCollection('books'),
 ]);
 
-const latestProject = [...projects].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
-const latestReview = [...reviews].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
+const sortedProjects = [...projects].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const latestProject = sortedProjects[0];
+const recentReviews = [...reviews]
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
 const latestBook = [...books].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
 
 const avgRating =
@@ -45,77 +48,84 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     linkedinUrl={profile.links.linkedin}
   />
 
-  <!-- Section 01: Featured Build & Open Stack Info -->
-  <section id="work" class="sec">
-    <div class="sec-head">
-      <h2>Featured Build &amp; Stack</h2>
-      <span class="sec-sub">UPDATED {nowUpdated.toUpperCase()}</span>
-    </div>
+  <!-- Section 01: Wide Editorial Split Showcase (Text Left, Big Visual Right) -->
+  {latestProject && (
+    <section id="work" class="sec">
+      <div class="sec-head">
+        <h2>Featured Build</h2>
+        <span class="sec-sub">UPDATED {nowUpdated.toUpperCase()}</span>
+      </div>
 
-    <div class="featured-grid">
-      {latestProject && (
-        <a href={`/projects/${latestProject.id}`} class="card card-link featured-card">
+      <a href={`/projects/${latestProject.id}`} class="card card-link featured-split">
+        <div class="featured-copy">
           <div>
             <div class="card-top">
-              <span class="badge">Featured Project</span>
+              <span class="badge">01 · Featured Project</span>
               <span class={getStatusBadgeClass(latestProject.data.status)}>
                 <span class="badge-dot"></span>
                 {latestProject.data.status}
               </span>
             </div>
 
-            <div class="showcase-media-wrap">
-              <CoverArt
-                kind="project"
-                title={latestProject.data.title}
-                cover={latestProject.data.cover}
-                tags={latestProject.data.tags}
-                variant="showcase"
-              />
-            </div>
-
             <h3 class="featured-h3">{latestProject.data.title}</h3>
-            <p class="muted">{latestProject.data.description}</p>
+            <p class="featured-desc">{latestProject.data.description}</p>
           </div>
 
           <div class="featured-foot">
             <div class="tags">
-              {latestProject.data.tags.slice(0, 4).map((tag) => (
+              {latestProject.data.tags.slice(0, 5).map((tag) => (
                 <span class="tag">{tag}</span>
               ))}
             </div>
             <span class="inspect-cta">Open Project &rarr;</span>
           </div>
-        </a>
-      )}
+        </div>
 
-      <!-- Non-clickable focus info stays open on cream without extra box clutter -->
-      <div class="focus-plain">
-        <h3>Hardware, Automation &amp; Local AI</h3>
-        <p class="muted">{nowText}</p>
-        <ul class="stack-list">
-          <li>
-            <strong>Hardware</strong>
-            <span>ESP32 · TINA-TI · Digital Logic · Solar Systems</span>
-          </li>
-          <li>
-            <strong>Software</strong>
-            <span>C · Astro SSG · Lua · PowerShell</span>
-          </li>
-          <li>
-            <strong>Local AI</strong>
-            <span>AnythingLLM · Ollama Agents · PyTorch CUDA</span>
-          </li>
-          <li>
-            <strong>Hosting</strong>
-            <span>Cloudflare Workers · GitHub Workflows</span>
-          </li>
-        </ul>
-      </div>
+        <div class="showcase-media-wrap">
+          <CoverArt
+            kind="project"
+            title={latestProject.data.title}
+            cover={latestProject.data.cover}
+            tags={latestProject.data.tags}
+            variant="showcase"
+          />
+        </div>
+      </a>
+    </section>
+  )}
+
+  <!-- Section 02: Full-Width Open Stack Band -->
+  <section id="stack" class="sec stack-band">
+    <div class="stack-intro">
+      <h2>Hardware, Automation &amp; Local AI</h2>
+      <p class="muted">{nowText}</p>
     </div>
+
+    <ul class="stack-grid">
+      <li>
+        <span class="stack-num">01</span>
+        <strong>Hardware</strong>
+        <span>ESP32 · TINA-TI · Digital Logic · Solar Systems</span>
+      </li>
+      <li>
+        <span class="stack-num">02</span>
+        <strong>Software</strong>
+        <span>C · Astro SSG · Lua · PowerShell</span>
+      </li>
+      <li>
+        <span class="stack-num">03</span>
+        <strong>Local AI</strong>
+        <span>AnythingLLM · Ollama Agents · PyTorch CUDA</span>
+      </li>
+      <li>
+        <span class="stack-num">04</span>
+        <strong>Hosting</strong>
+        <span>Cloudflare Workers · GitHub Workflows</span>
+      </li>
+    </ul>
   </section>
 
-  <!-- Section 02: Latest Highlights -->
+  <!-- Section 03: Balanced Latest Highlights (1 Project + 3 Stacked Recent Watches) -->
   <section id="highlights" class="sec">
     <div class="sec-head">
       <h2>Latest Highlights</h2>
@@ -129,7 +139,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
             <span>LATEST PROJECT</span>
             <a href="/projects">All {projects.length} &rarr;</a>
           </div>
-          <a href={`/projects/${latestProject.id}`} class="card card-link">
+          <a href={`/projects/${latestProject.id}`} class="card card-link project-highlight-card">
             <div>
               <CoverArt
                 kind="project"
@@ -155,39 +165,41 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
         </div>
       )}
 
-      {latestReview && (
+      {recentReviews.length > 0 && (
         <div class="highlight-col">
           <div class="col-header">
-            <span>LATEST WATCH</span>
+            <span>RECENT WATCHES</span>
             <a href="/reviews">All {reviews.length} &rarr;</a>
           </div>
-          <a href={`/reviews/${latestReview.id}`} class="card card-link">
-            <div class="poster-card-row">
-              <CoverArt
-                kind="review"
-                title={latestReview.data.title}
-                cover={latestReview.data.cover}
-                alt={`${latestReview.data.title} poster`}
-                mediaType={latestReview.data.type}
-                year={latestReview.data.year}
-              />
-              <div class="poster-card-info">
-                <div class="card-top">
-                  <h2>{latestReview.data.title} ({latestReview.data.year})</h2>
-                  <span class={getRatingBadgeClass(latestReview.data.rating)}>
-                    {latestReview.data.rating} / 10
-                  </span>
+          <div class="watch-stack">
+            {recentReviews.map((review) => (
+              <a href={`/reviews/${review.id}`} class="card card-link watch-mini-card">
+                <CoverArt
+                  kind="review"
+                  title={review.data.title}
+                  cover={review.data.cover}
+                  alt={`${review.data.title} poster`}
+                  mediaType={review.data.type}
+                  year={review.data.year}
+                />
+                <div class="watch-mini-body">
+                  <div class="card-top">
+                    <h2>{review.data.title} ({review.data.year})</h2>
+                    <span class={getRatingBadgeClass(review.data.rating)}>
+                      {review.data.rating} / 10
+                    </span>
+                  </div>
+                  <p class="muted watch-verdict">{review.data.verdict}</p>
+                  <div class="tags">
+                    <span class="tag">{review.data.type}</span>
+                    {review.data.genre.slice(0, 2).map((g) => (
+                      <span class="tag">{g}</span>
+                    ))}
+                  </div>
                 </div>
-                <p class="muted">{latestReview.data.verdict}</p>
-              </div>
-            </div>
-            <div class="tags">
-              <span class="tag">{latestReview.data.type}</span>
-              {latestReview.data.genre.slice(0, 2).map((g) => (
-                <span class="tag">{g}</span>
-              ))}
-            </div>
-          </a>
+              </a>
+            ))}
+          </div>
         </div>
       )}
 
@@ -225,7 +237,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     </div>
   </section>
 
-  <!-- Section 03: Color-Blocked Clickable Stats + Connect -->
+  <!-- Section 04: Color-Blocked Clickable Stats + Connect -->
   <section id="stats" class="sec" aria-label="Portfolio stats and contact">
     <div class="stats-row">
       <a href="/projects" class="stat-card stat-yellow">
@@ -311,7 +323,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 
 <style>
   .sec + .sec {
-    margin-top: 4rem;
+    margin-top: 4.5rem;
   }
 
   .sec-head {
@@ -325,7 +337,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 
   .sec-head h2 {
     font-family: var(--font-display);
-    font-size: clamp(1.7rem, 3.6vw, 2.45rem);
+    font-size: clamp(1.75rem, 3.6vw, 2.55rem);
     text-transform: uppercase;
     line-height: 1.05;
   }
@@ -337,47 +349,44 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     color: var(--muted);
   }
 
-  /* Section 01: Featured Build + Open Focus Column */
-  .featured-grid {
+  /* Section 01: Wide Editorial Split Showcase */
+  .featured-split {
     display: grid;
-    grid-template-columns: 1.32fr 1fr;
-    gap: 1.75rem;
-    align-items: start;
+    grid-template-columns: 0.92fr 1.28fr;
+    gap: 2.25rem;
+    align-items: stretch;
+    padding: 2rem;
   }
 
-  .featured-card {
-    padding: 1.6rem;
-  }
-
-  .showcase-media-wrap {
-    overflow: hidden;
-    border-radius: 6px;
-    border: 2.5px solid var(--outline);
-    margin: 0.75rem 0 1rem;
-    background: var(--bg);
-  }
-
-  :global(.showcase-media) {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    display: block;
+  .featured-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
   }
 
   .featured-h3 {
     font-family: var(--font-display);
-    font-size: 1.38rem;
-    line-height: 1.15;
-    margin-bottom: 0.5rem;
+    font-size: clamp(1.55rem, 2.6vw, 2.2rem);
+    line-height: 1.1;
+    margin: 0.85rem 0 0.75rem;
+    color: var(--ink);
+  }
+
+  .featured-desc {
+    color: var(--muted);
+    font-size: 1.02rem;
+    line-height: 1.62;
+    max-width: 52ch;
   }
 
   .featured-foot {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 0.85rem;
-    flex-wrap: wrap;
-    margin-top: 1rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 2px solid rgba(17, 17, 17, 0.16);
   }
 
   .featured-foot .tags {
@@ -387,62 +396,108 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 
   .inspect-cta {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.84rem;
     font-weight: 700;
     text-transform: uppercase;
     color: var(--coral);
     white-space: nowrap;
   }
 
-  .focus-plain {
-    padding: 4px 2px;
+  .showcase-media-wrap {
+    overflow: hidden;
+    border-radius: 8px;
+    border: 3px solid var(--outline);
+    background: var(--bg);
     display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
+    align-items: stretch;
   }
 
-  .focus-plain h3 {
+  :global(.showcase-media) {
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Section 02: Full-Width Open Stack Band */
+  .stack-band {
+    padding: 2.25rem 0;
+    border-top: 3px solid var(--outline);
+    border-bottom: 3px solid var(--outline);
+  }
+
+  .stack-intro {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 1.25rem 2.5rem;
+    align-items: end;
+    margin-bottom: 2rem;
+  }
+
+  .stack-intro h2 {
     font-family: var(--font-display);
-    font-size: 1.45rem;
+    font-size: clamp(1.45rem, 2.8vw, 2.05rem);
     text-transform: uppercase;
+    line-height: 1.08;
   }
 
-  .stack-list {
+  .stack-intro p {
+    font-size: 1rem;
+    max-width: 66ch;
+  }
+
+  .stack-grid {
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    border-top: 2.5px solid var(--outline);
-    padding-top: 0.95rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem 2rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid rgba(17, 17, 17, 0.18);
   }
 
-  .stack-list li {
+  .stack-grid li {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
-    padding-bottom: 0.65rem;
-    border-bottom: 1.5px solid rgba(17, 17, 17, 0.2);
+    gap: 0.3rem;
   }
 
-  .stack-list strong {
+  .stack-num {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .stack-grid strong {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
     text-transform: uppercase;
     color: var(--coral);
   }
 
-  /* Section 02: Highlights */
+  .stack-grid span:last-child {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* Section 03: Highlights + Balanced 3-Watch Stack */
   .highlights-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(305px, 1fr));
-    gap: 1.4rem;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 1.5rem;
     align-items: stretch;
   }
 
   .highlight-col {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 0.65rem;
+  }
+
+  .project-highlight-card {
+    flex: 1;
   }
 
   .col-header {
@@ -450,7 +505,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     justify-content: space-between;
     align-items: center;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     font-weight: 700;
     color: var(--ink);
   }
@@ -463,17 +518,67 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
     text-decoration: underline;
   }
 
-  /* Section 03: Color-Blocked Clickable Stats + Connect Banner */
+  .watch-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    flex: 1;
+  }
+
+  .watch-mini-card {
+    flex: 1;
+    height: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1.1rem;
+    padding: 1.05rem 1.25rem;
+  }
+
+  .watch-mini-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .watch-mini-body .card-top {
+    margin-bottom: 0;
+    align-items: center;
+  }
+
+  .watch-mini-body .card-top h2 {
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+
+  .watch-verdict {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .watch-mini-body .tags {
+    margin-top: 0.3rem;
+    padding-top: 0;
+  }
+
+  /* Section 04: Stats + Connect */
   .stats-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 1.15rem;
+    gap: 1.35rem;
   }
 
   .stat-card {
     border: 3px solid var(--outline);
     border-radius: 10px;
-    padding: 1.25rem;
+    padding: 1.45rem;
     box-shadow: var(--shadow-sm);
     color: var(--ink);
     transition: transform 0.08s ease, box-shadow 0.08s ease;
@@ -507,56 +612,82 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 
   .stat-n {
     font-family: var(--font-display);
-    font-size: 2.35rem;
+    font-size: 2.55rem;
     line-height: 1;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.4rem;
   }
 
   .stat-l {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 700;
     text-transform: uppercase;
   }
 
   .cta-banner {
-    margin-top: 1.75rem;
+    margin-top: 1.85rem;
     background: var(--paper);
     border: 3px solid var(--outline);
     border-radius: 10px;
     box-shadow: var(--shadow);
-    padding: 1.75rem;
+    padding: 2rem 2.25rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 1.25rem;
+    gap: 1.5rem;
   }
 
   .cta-copy {
-    max-width: 56ch;
+    max-width: 62ch;
   }
 
   .cta-copy h2 {
     font-family: var(--font-display);
-    font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem);
     text-transform: uppercase;
-    margin: 0.5rem 0 0.45rem;
+    margin: 0.55rem 0 0.45rem;
   }
 
   .cta-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.7rem;
+    gap: 0.75rem;
   }
 
-  @media (max-width: 900px) {
-    .featured-grid {
+  @media (max-width: 980px) {
+    .featured-split {
       grid-template-columns: 1fr;
+      padding: 1.5rem;
+      gap: 1.5rem;
+    }
+
+    .stack-intro {
+      grid-template-columns: 1fr;
+    }
+
+    .stack-grid {
+      grid-template-columns: repeat(2, 1fr);
     }
 
     .stats-row {
       grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 540px) {
+    .stack-grid,
+    .highlights-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .watch-mini-card {
+      padding: 0.9rem;
+      gap: 0.85rem;
+    }
+
+    .cta-banner {
+      padding: 1.5rem;
     }
   }
 </style>
