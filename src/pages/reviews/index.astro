@@ -1,6 +1,7 @@
 ﻿---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CoverArt from '../../components/CoverArt.astro';
+import NeoSelect from '../../components/NeoSelect.astro';
 import { getCollection } from 'astro:content';
 import { getRatingBadgeClass } from '../../utils/format';
 
@@ -9,6 +10,18 @@ const reviews = (await getCollection('reviews')).sort(
 );
 
 const allGenres = [...new Set(reviews.flatMap((r) => r.data.genre))].sort();
+
+const genreOptions = [
+  { value: 'all', label: 'All Genres' },
+  ...allGenres.map((genre) => ({ value: genre.toLowerCase(), label: genre })),
+];
+
+const sortOptions = [
+  { value: 'newest', label: 'Newest First' },
+  { value: 'rating', label: 'Highest Rated' },
+  { value: 'oldest', label: 'Oldest First' },
+  { value: 'alpha', label: 'A – Z' },
+];
 ---
 
 <BaseLayout title="Reviews">
@@ -25,19 +38,17 @@ const allGenres = [...new Set(reviews.flatMap((r) => r.data.genre))].sort();
     </div>
 
     <div class="filter-controls">
-      <select id="genre-filter" class="filter-select" aria-label="Filter by genre">
-        <option value="all">All Genres</option>
-        {allGenres.map((genre) => (
-          <option value={genre.toLowerCase()}>{genre}</option>
-        ))}
-      </select>
+      <NeoSelect
+        id="genre-filter"
+        ariaLabel="Filter by genre"
+        options={genreOptions}
+      />
 
-      <select id="sort-filter" class="filter-select" aria-label="Sort reviews">
-        <option value="newest">Newest First</option>
-        <option value="rating">Highest Rated</option>
-        <option value="oldest">Oldest First</option>
-        <option value="alpha">A – Z</option>
-      </select>
+      <NeoSelect
+        id="sort-filter"
+        ariaLabel="Sort reviews"
+        options={sortOptions}
+      />
     </div>
   </div>
 
@@ -155,6 +166,8 @@ const allGenres = [...new Set(reviews.flatMap((r) => r.data.genre))].sort();
 
 <style>
   .filter-bar {
+    position: relative;
+    z-index: 20;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -206,25 +219,6 @@ const allGenres = [...new Set(reviews.flatMap((r) => r.data.genre))].sort();
     display: flex;
     flex-wrap: wrap;
     gap: 0.55rem;
-  }
-
-  .filter-select {
-    background: var(--paper);
-    color: var(--ink);
-    border: 2.5px solid var(--outline);
-    border-radius: 6px;
-    padding: 0.42rem 0.75rem;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 700;
-    box-shadow: var(--shadow-sm);
-    cursor: pointer;
-    outline: none;
-  }
-
-  .filter-select:focus,
-  .filter-select:hover {
-    background: var(--yellow);
   }
 
   .results-count {

@@ -19,160 +19,209 @@
 
 <script is:inline>
   (() => {
-    // 1. Reading Progress Bar
-    const progressBar = document.getElementById('read-progress-bar');
-    const articleEl = document.querySelector('.prose');
-
-    function updateProgress() {
-      if (!progressBar) return;
-      if (!articleEl) {
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
-        progressBar.style.width = `${pct.toFixed(1)}%`;
-        return;
-      }
-      const rect = articleEl.getBoundingClientRect();
-      const total = Math.max(1, articleEl.offsetHeight - window.innerHeight * 0.55);
-      const scrolled = Math.min(total, Math.max(0, -rect.top + window.innerHeight * 0.25));
-      progressBar.style.width = `${((scrolled / total) * 100).toFixed(1)}%`;
+    if (window.__detailEnhancerReady) {
+      window.__initDetailEnhancer?.();
+      return;
     }
+    window.__detailEnhancerReady = true;
 
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress, { passive: true });
-    updateProgress();
+    let activeController = null;
 
-    // 2. Auto-Generated Table of Contents
-    const tocSlot = document.getElementById('auto-toc');
-    if (articleEl && tocSlot) {
-      const headings = Array.from(articleEl.querySelectorAll('h2, h3'));
-      if (headings.length >= 2) {
-        const usedIds = new Set();
-        const links = headings.map((h, i) => {
-          let baseId =
-            h.id ||
-            (h.textContent || `section-${i + 1}`)
-              .toLowerCase()
-              .replace(/[^a-z0-9\s-]/g, '')
-              .trim()
-              .replace(/\s+/g, '-');
-          if (!baseId) baseId = `section-${i + 1}`;
-          let uniqueId = baseId;
-          let counter = 2;
-          while (usedIds.has(uniqueId)) {
-            uniqueId = `${baseId}-${counter++}`;
-          }
-          usedIds.add(uniqueId);
-          h.id = uniqueId;
-
-          const indent = h.tagName === 'H3' ? ' toc-sub' : '';
-          const label = (h.textContent || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          return `<a href="#${uniqueId}" class="toc-link${indent}">${label}</a>`;
-        });
-
-        tocSlot.innerHTML = `
-          <nav class="toc-card card" aria-label="Table of contents">
-            <div class="toc-head">ON THIS PAGE</div>
-            <div class="toc-list">${links.join('')}</div>
-          </nav>
-        `;
-        tocSlot.hidden = false;
+    function initDetailEnhancer() {
+      if (activeController) {
+        activeController.abort();
+        activeController = null;
       }
-    }
 
-    // 3. One-Click Copy Link Button
-    const shareBtn = document.getElementById('copy-link-btn');
-    const shareLabel = document.getElementById('copy-link-label');
-    if (shareBtn && shareLabel) {
-      shareBtn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(window.location.href);
-          shareLabel.textContent = 'Copied!';
-          setTimeout(() => {
-            shareLabel.textContent = 'Copy Link';
-          }, 2000);
-        } catch {
-          shareLabel.textContent = 'Link Ready';
+      document.body.style.overflow = '';
+
+      const progressBar = document.getElementById('read-progress-bar');
+      const lbBackdrop = document.getElementById('lightbox-backdrop');
+      if (!progressBar && !lbBackdrop) return;
+
+      activeController = new AbortController();
+      const { signal } = activeController;
+
+      // 1. Reading Progress Bar
+      const articleEl = document.querySelector('.prose');
+
+      function updateProgress() {
+        if (!progressBar) return;
+        if (!articleEl) {
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+          progressBar.style.width = `${pct.toFixed(1)}%`;
+          return;
         }
-      });
-    }
-
-    // 4. One-Click Copy Buttons on Code Blocks
-    if (articleEl) {
-      const blocks = Array.from(articleEl.querySelectorAll('pre'));
-      blocks.forEach((pre) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'code-copy-btn';
-        btn.textContent = 'Copy';
-        btn.setAttribute('aria-label', 'Copy code snippet');
-
-        btn.addEventListener('click', async () => {
-          const codeText = pre.querySelector('code')?.innerText ?? pre.innerText;
-          try {
-            await navigator.clipboard.writeText(codeText);
-            btn.textContent = 'Copied!';
-            setTimeout(() => {
-              btn.textContent = 'Copy';
-            }, 1800);
-          } catch {
-            btn.textContent = 'Failed';
-          }
-        });
-
-        pre.appendChild(btn);
-      });
-    }
-
-    // 5. Full-Screen Image Lightbox Zoom
-    const lbBackdrop = document.getElementById('lightbox-backdrop');
-    const lbImg = document.getElementById('lightbox-img');
-    const lbCaption = document.getElementById('lightbox-caption');
-    const lbClose = document.getElementById('lightbox-close');
-
-    if (lbBackdrop && lbImg && lbCaption) {
-      const zoomables = Array.from(
-        document.querySelectorAll('.detail-banner, .detail-poster, .prose img')
-      );
-
-      function openLightbox(imgEl) {
-        lbImg.src = imgEl.currentSrc || imgEl.src;
-        lbImg.alt = imgEl.alt || 'Expanded preview';
-        lbCaption.textContent = imgEl.alt || '';
-        lbCaption.hidden = !imgEl.alt;
-        lbBackdrop.hidden = false;
-        document.body.style.overflow = 'hidden';
+        const rect = articleEl.getBoundingClientRect();
+        const total = Math.max(1, articleEl.offsetHeight - window.innerHeight * 0.55);
+        const scrolled = Math.min(total, Math.max(0, -rect.top + window.innerHeight * 0.25));
+        progressBar.style.width = `${((scrolled / total) * 100).toFixed(1)}%`;
       }
 
-      function closeLightbox() {
-        if (lbBackdrop.hidden) return;
-        lbBackdrop.hidden = true;
-        lbImg.src = '';
-        document.body.style.overflow = '';
-      }
+      window.addEventListener('scroll', updateProgress, { passive: true, signal });
+      window.addEventListener('resize', updateProgress, { passive: true, signal });
+      updateProgress();
 
-      zoomables.forEach((img) => {
-        img.setAttribute('tabindex', '0');
-        img.setAttribute('role', 'button');
-        img.setAttribute('title', 'Click to inspect full size');
-        img.addEventListener('click', () => openLightbox(img));
-        img.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openLightbox(img);
-          }
-        });
-      });
+      // 2. Auto-Generated Table of Contents
+      const tocSlot = document.getElementById('auto-toc');
+      if (articleEl && tocSlot && !tocSlot.dataset.tocBuilt) {
+        const headings = Array.from(articleEl.querySelectorAll('h2, h3'));
+        if (headings.length >= 2) {
+          const usedIds = new Set();
+          const links = headings.map((h, i) => {
+            let baseId =
+              h.id ||
+              (h.textContent || `section-${i + 1}`)
+                .toLowerCase()
+                .replace(/[^a-z0-9\s-]/g, '')
+                .trim()
+                .replace(/\s+/g, '-');
+            if (!baseId) baseId = `section-${i + 1}`;
+            let uniqueId = baseId;
+            let counter = 2;
+            while (usedIds.has(uniqueId)) {
+              uniqueId = `${baseId}-${counter++}`;
+            }
+            usedIds.add(uniqueId);
+            h.id = uniqueId;
 
-      lbClose?.addEventListener('click', closeLightbox);
-      lbBackdrop.addEventListener('click', (e) => {
-        if (e.target === lbBackdrop) closeLightbox();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !lbBackdrop.hidden) {
-          closeLightbox();
+            const indent = h.tagName === 'H3' ? ' toc-sub' : '';
+            const label = (h.textContent || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `<a href="#${uniqueId}" class="toc-link${indent}">${label}</a>`;
+          });
+
+          tocSlot.innerHTML = `
+            <nav class="toc-card card" aria-label="Table of contents">
+              <div class="toc-head">ON THIS PAGE</div>
+              <div class="toc-list">${links.join('')}</div>
+            </nav>
+          `;
+          tocSlot.hidden = false;
+          tocSlot.dataset.tocBuilt = 'true';
         }
-      });
+      }
+
+      // 3. One-Click Copy Link Button
+      const shareBtn = document.getElementById('copy-link-btn');
+      const shareLabel = document.getElementById('copy-link-label');
+      if (shareBtn && shareLabel) {
+        shareBtn.addEventListener(
+          'click',
+          async () => {
+            try {
+              await navigator.clipboard.writeText(window.location.href);
+              shareLabel.textContent = 'Copied!';
+              setTimeout(() => {
+                shareLabel.textContent = 'Copy Link';
+              }, 2000);
+            } catch {
+              shareLabel.textContent = 'Link Ready';
+            }
+          },
+          { signal }
+        );
+      }
+
+      // 4. One-Click Copy Buttons on Code Blocks
+      if (articleEl) {
+        const blocks = Array.from(articleEl.querySelectorAll('pre'));
+        blocks.forEach((pre) => {
+          let btn = pre.querySelector('.code-copy-btn');
+          if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'code-copy-btn';
+            btn.textContent = 'Copy';
+            btn.setAttribute('aria-label', 'Copy code snippet');
+            pre.appendChild(btn);
+          }
+
+          btn.addEventListener(
+            'click',
+            async () => {
+              const codeText = pre.querySelector('code')?.innerText ?? pre.innerText;
+              try {
+                await navigator.clipboard.writeText(codeText);
+                btn.textContent = 'Copied!';
+                setTimeout(() => {
+                  btn.textContent = 'Copy';
+                }, 1800);
+              } catch {
+                btn.textContent = 'Failed';
+              }
+            },
+            { signal }
+          );
+        });
+      }
+
+      // 5. Full-Screen Image Lightbox Zoom
+      const lbImg = document.getElementById('lightbox-img');
+      const lbCaption = document.getElementById('lightbox-caption');
+      const lbClose = document.getElementById('lightbox-close');
+
+      if (lbBackdrop && lbImg && lbCaption) {
+        const zoomables = Array.from(
+          document.querySelectorAll('.detail-banner, .detail-poster, .prose img')
+        );
+
+        function openLightbox(imgEl) {
+          lbImg.src = imgEl.currentSrc || imgEl.src;
+          lbImg.alt = imgEl.alt || 'Expanded preview';
+          lbCaption.textContent = imgEl.alt || '';
+          lbCaption.hidden = !imgEl.alt;
+          lbBackdrop.hidden = false;
+          document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+          if (lbBackdrop.hidden) return;
+          lbBackdrop.hidden = true;
+          lbImg.src = '';
+          document.body.style.overflow = '';
+        }
+
+        zoomables.forEach((img) => {
+          img.setAttribute('tabindex', '0');
+          img.setAttribute('role', 'button');
+          img.setAttribute('title', 'Click to inspect full size');
+          img.addEventListener('click', () => openLightbox(img), { signal });
+          img.addEventListener(
+            'keydown',
+            (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openLightbox(img);
+              }
+            },
+            { signal }
+          );
+        });
+
+        lbClose?.addEventListener('click', closeLightbox, { signal });
+        lbBackdrop.addEventListener(
+          'click',
+          (e) => {
+            if (e.target === lbBackdrop) closeLightbox();
+          },
+          { signal }
+        );
+        document.addEventListener(
+          'keydown',
+          (e) => {
+            if (e.key === 'Escape' && !lbBackdrop.hidden) {
+              closeLightbox();
+            }
+          },
+          { signal }
+        );
+      }
     }
+
+    window.__initDetailEnhancer = initDetailEnhancer;
+    document.addEventListener('astro:page-load', initDetailEnhancer);
+    initDetailEnhancer();
   })();
 </script>
 

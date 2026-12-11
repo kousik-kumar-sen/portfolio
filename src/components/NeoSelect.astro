@@ -1,0 +1,274 @@
+---
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  id: string;
+  ariaLabel: string;
+  options: SelectOption[];
+  value?: string;
+}
+
+const { id, ariaLabel, options, value } = Astro.props;
+const initial = options.find((opt) => opt.value === value) ?? options[0] ?? { value: '', label: '' };
+---
+
+<div class="neo-select" data-neo-select data-open="false">
+  <input type="hidden" id={id} value={initial.value} data-neo-input />
+
+  <button
+    type="button"
+    class="neo-select-trigger"
+    aria-label={ariaLabel}
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    data-neo-trigger
+  >
+    <span class="neo-select-label" data-neo-label>{initial.label}</span>
+    <svg class="neo-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true">
+      <polyline points="6 9 12 15 18 9"></polyline>
+    </svg>
+  </button>
+
+  <div class="neo-select-menu" role="listbox" aria-label={ariaLabel} data-neo-menu>
+    {options.map((opt) => {
+      const selected = opt.value === initial.value;
+      return (
+        <button
+          type="button"
+          role="option"
+          class="neo-select-option"
+          data-neo-option
+          data-value={opt.value}
+          aria-selected={selected ? 'true' : 'false'}
+        >
+          <span>{opt.label}</span>
+          <span class="neo-select-check" aria-hidden="true">✓</span>
+        </button>
+      );
+    })}
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    if (window.__neoSelectReady) return;
+    window.__neoSelectReady = true;
+
+    const closeAll = (except = null) => {
+      document.querySelectorAll('[data-neo-select][data-open="true"]').forEach((el) => {
+        if (el === except) return;
+        el.dataset.open = 'false';
+        const trigger = el.querySelector('[data-neo-trigger]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      });
+    };
+
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+
+      const trigger = target.closest('[data-neo-trigger]');
+      if (trigger) {
+        const root = trigger.closest('[data-neo-select]');
+        if (!root) return;
+        const willOpen = root.dataset.open !== 'true';
+        closeAll(root);
+        root.dataset.open = willOpen ? 'true' : 'false';
+        trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+
+        if (willOpen) {
+          const menu = root.querySelector('[data-neo-menu]');
+          if (menu) {
+            menu.dataset.align = 'left';
+            const rect = menu.getBoundingClientRect();
+            if (rect.right > window.innerWidth - 16) {
+              menu.dataset.align = 'right';
+            }
+          }
+        }
+        return;
+      }
+
+      const option = target.closest('[data-neo-option]');
+      if (option) {
+        const root = option.closest('[data-neo-select]');
+        if (!root) return;
+        const input = root.querySelector('[data-neo-input]');
+        const label = root.querySelector('[data-neo-label]');
+        const triggerBtn = root.querySelector('[data-neo-trigger]');
+        const nextVal = option.dataset.value ?? '';
+        const nextText = option.querySelector('span')?.textContent?.trim() ?? '';
+
+        root.querySelectorAll('[data-neo-option]').forEach((opt) => {
+          opt.setAttribute('aria-selected', opt === option ? 'true' : 'false');
+        });
+
+        if (label) label.textContent = nextText;
+        closeAll();
+        if (triggerBtn) triggerBtn.focus();
+
+        if (input && input.value !== nextVal) {
+          input.value = nextVal;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        return;
+      }
+
+      if (!target.closest('[data-neo-select]')) {
+        closeAll();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const openRoot = document.querySelector('[data-neo-select][data-open="true"]');
+        closeAll();
+        const trigger = openRoot?.querySelector('[data-neo-trigger]');
+        if (trigger) trigger.focus();
+      }
+    });
+  })();
+</script>
+
+<style>
+  .neo-select {
+    position: relative;
+    display: inline-block;
+    z-index: 10;
+  }
+
+  .neo-select[data-open='true'] {
+    z-index: 45;
+  }
+
+  .neo-select-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    min-width: 145px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 2.5px solid var(--outline);
+    border-radius: 6px;
+    padding: 0.44rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.2;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
+  }
+
+  .neo-select-trigger:hover,
+  .neo-select-trigger:focus-visible,
+  .neo-select[data-open='true'] .neo-select-trigger {
+    background: var(--yellow);
+    outline: none;
+  }
+
+  .neo-select-trigger:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px var(--shadow-col);
+  }
+
+  .neo-select-label {
+    white-space: nowrap;
+  }
+
+  .neo-select-chevron {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    transition: transform 0.14s ease;
+  }
+
+  .neo-select[data-open='true'] .neo-select-chevron {
+    transform: rotate(180deg);
+  }
+
+  .neo-select-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: 100%;
+    width: max-content;
+    max-width: min(260px, calc(100vw - 40px));
+    max-height: 270px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--paper);
+    border: 2.5px solid var(--outline);
+    border-radius: 8px;
+    box-shadow: 4px 4px 0px var(--shadow-col);
+    padding: 4px;
+    color-scheme: light;
+  }
+
+  .neo-select-menu[data-align='right'] {
+    left: auto;
+    right: 0;
+  }
+
+  .neo-select[data-open='true'] .neo-select-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .neo-select-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.52rem 0.65rem;
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid transparent;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .neo-select-option:hover,
+  .neo-select-option:focus-visible {
+    background: var(--bg);
+    border-color: var(--outline);
+    outline: none;
+  }
+
+  .neo-select-option[aria-selected='true'] {
+    background: var(--yellow);
+    border-color: var(--outline);
+  }
+
+  .neo-select-check {
+    opacity: 0;
+    font-weight: 900;
+  }
+
+  .neo-select-option[aria-selected='true'] .neo-select-check {
+    opacity: 1;
+  }
+
+  @media (max-width: 480px) {
+    .neo-select-trigger {
+      min-width: 132px;
+      padding: 0.48rem 0.68rem;
+    }
+
+    .neo-select-option {
+      padding: 0.62rem 0.7rem;
+      font-size: 0.8rem;
+    }
+  }
+</style>
