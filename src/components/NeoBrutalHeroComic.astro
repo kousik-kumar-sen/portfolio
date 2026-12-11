@@ -26,47 +26,49 @@ const firstName = name.split(' ')[0].toUpperCase();
       <span class="sticker sticker-yellow" id="nb-comic-scroll-sticker">SCROLL DEPTH: 0%</span>
     </div>
 
-    <!-- Layer 1: Rooftop Parapet, Skyline & Yellow Sunbeam -->
-    <img
-      src="/images/hero/bg.webp"
-      alt=""
-      aria-hidden="true"
-      class="comic-layer comic-bg"
-      id="nb-comic-bg"
-      loading="eager"
-      decoding="async"
-      fetchpriority="high"
-    />
+    <div class="comic-scene">
+      <!-- Layer 1: Rooftop Parapet, Skyline & Yellow Sunbeam -->
+      <img
+        src="/images/hero/bg.webp"
+        alt=""
+        aria-hidden="true"
+        class="comic-layer comic-bg"
+        id="nb-comic-bg"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+      />
 
-    <!-- Layer 2: Giant KOUSIK Headline Sandwiched Behind Antenna & Workbench -->
-    <div class="h1-text-layer" id="nb-comic-text">
-      <div class="text-frame">
-        <h1 class="nb-giant">{firstName}</h1>
+      <!-- Layer 2: Giant KOUSIK Headline Sandwiched Behind Antenna & Workbench -->
+      <div class="h1-text-layer" id="nb-comic-text">
+        <div class="text-frame">
+          <h1 class="nb-giant">{firstName}</h1>
+        </div>
       </div>
+
+      <!-- Layer 3: Electronics Workbench, Oscilloscope, Laptop, Antenna & Character -->
+      <img
+        src="/images/hero/mid.webp"
+        alt="Illustrated rooftop electronics workbench with oscilloscope, laptop, antenna, and headphones"
+        class="comic-layer comic-mid"
+        id="nb-comic-mid"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+      />
+
+      <!-- Layer 4: Foreground Clapperboard, Books, Camera, Calipers & Soldering Iron -->
+      <img
+        src="/images/hero/fg.webp"
+        alt=""
+        aria-hidden="true"
+        class="comic-layer comic-fg"
+        id="nb-comic-fg"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+      />
     </div>
-
-    <!-- Layer 3: Electronics Workbench, Oscilloscope, Laptop, Antenna & Character -->
-    <img
-      src="/images/hero/mid.webp"
-      alt="Illustrated rooftop electronics workbench with oscilloscope, laptop, antenna, and headphones"
-      class="comic-layer comic-mid"
-      id="nb-comic-mid"
-      loading="eager"
-      decoding="async"
-      fetchpriority="high"
-    />
-
-    <!-- Layer 4: Foreground Clapperboard, Books, Camera, Calipers & Soldering Iron -->
-    <img
-      src="/images/hero/fg.webp"
-      alt=""
-      aria-hidden="true"
-      class="comic-layer comic-fg"
-      id="nb-comic-fg"
-      loading="eager"
-      decoding="async"
-      fetchpriority="high"
-    />
 
     <!-- Bottom Clickable Action Dock (Aligned to 1440px frame) -->
     <div class="hero-hud-bottom">
@@ -104,70 +106,146 @@ const firstName = name.split(' ')[0].toUpperCase();
       const mid = document.getElementById('nb-comic-mid');
       const fg = document.getElementById('nb-comic-fg');
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const portraitPhoneQuery = window.matchMedia('(max-width: 720px) and (orientation: portrait)');
 
+      const headerEl = document.querySelector('header');
+      let stickyTop = 71;
       let scrollProgress = 0;
-      let mouseX = 0;
-      let mouseY = 0;
-      let raf = false;
+      let targetMouseX = 0;
+      let targetMouseY = 0;
+      let currentMouseX = 0;
+      let currentMouseY = 0;
+      let rafId = 0;
+
+      function syncStickyMetrics() {
+        if (headerEl) {
+          const h = Math.round(headerEl.getBoundingClientRect().height);
+          if (h > 0) {
+            stickyTop = h;
+            runway.style.setProperty('--hero-nav-h', `${h}px`);
+            return;
+          }
+        }
+        const computedTop = parseFloat(window.getComputedStyle(stage).top);
+        stickyTop = Number.isFinite(computedTop) ? computedTop : 71;
+      }
+
+      function clearInlineTransforms() {
+        if (bg) bg.style.transform = '';
+        if (text) text.style.transform = '';
+        if (mid) mid.style.transform = '';
+        if (fg) fg.style.transform = '';
+      }
 
       function updateDepth() {
-        raf = false;
+        rafId = 0;
+
+        // Static crop on vertical phones (no scroll runway or depth parallax)
+        if (portraitPhoneQuery.matches) {
+          targetMouseX = 0;
+          targetMouseY = 0;
+          currentMouseX = 0;
+          currentMouseY = 0;
+          clearInlineTransforms();
+          return;
+        }
+
         const rect = runway.getBoundingClientRect();
-        const maxScroll = Math.max(1, runway.offsetHeight - window.innerHeight);
-        scrollProgress = Math.min(1, Math.max(0, -rect.top / maxScroll));
+        const maxScroll = Math.max(1, runway.offsetHeight - stage.offsetHeight);
+        const traveled = stickyTop - rect.top;
+        scrollProgress = Math.min(1, Math.max(0, traveled / maxScroll));
 
         if (sticker) sticker.textContent = `SCROLL DEPTH: ${Math.round(scrollProgress * 100)}%`;
         if (reducedMotion) return;
 
+        // Smooth cursor interpolation (lerp) so enter/leave glides instead of snapping
+        const dx = targetMouseX - currentMouseX;
+        const dy = targetMouseY - currentMouseY;
+        let needsNextFrame = false;
+        if (Math.abs(dx) > 0.001 || Math.abs(dy) > 0.001) {
+          currentMouseX += dx * 0.1;
+          currentMouseY += dy * 0.1;
+          needsNextFrame = true;
+        } else {
+          currentMouseX = targetMouseX;
+          currentMouseY = targetMouseY;
+        }
+
         const p = scrollProgress;
+        const mx = currentMouseX;
+        const my = currentMouseY;
+
+        // Cohesive dolly-in parallax kept inside the 1.08+ edge bleed margin
         if (bg) {
-          bg.style.transform = `translate3d(${(mouseX * 6).toFixed(1)}px, ${(p * 18 + mouseY * 6).toFixed(1)}px, 0) scale(1.06)`;
+          bg.style.transform = `translate3d(${(mx * 10).toFixed(2)}px, ${(p * 10 + my * 6).toFixed(2)}px, 0) scale(${(1.08 + p * 0.015).toFixed(4)})`;
         }
         if (text) {
-          text.style.transform = `translate3d(${(mouseX * 14).toFixed(1)}px, ${(p * 105 + mouseY * 12).toFixed(1)}px, 0) scale(${(1 - p * 0.06).toFixed(3)})`;
+          text.style.transform = `translate3d(${(mx * 14).toFixed(2)}px, ${(p * 32 + my * 8).toFixed(2)}px, 0) scale(${(1 - p * 0.04).toFixed(4)})`;
         }
         if (mid) {
-          mid.style.transform = `translate3d(${(mouseX * 18).toFixed(1)}px, ${(-p * 26 + mouseY * 16).toFixed(1)}px, 0) scale(${(1.06 + p * 0.035).toFixed(3)})`;
+          mid.style.transform = `translate3d(${(mx * 22).toFixed(2)}px, ${(p * 6 + my * 10).toFixed(2)}px, 0) scale(${(1.08 + p * 0.04).toFixed(4)})`;
         }
         if (fg) {
-          fg.style.transform = `translate3d(${(mouseX * 28).toFixed(1)}px, ${(-p * 54 + mouseY * 24).toFixed(1)}px, 0) scale(${(1.06 + p * 0.06).toFixed(3)})`;
+          fg.style.transform = `translate3d(${(mx * 38).toFixed(2)}px, ${(-p * 6 + my * 16).toFixed(2)}px, 0) scale(${(1.08 + p * 0.085).toFixed(4)})`;
+        }
+
+        if (needsNextFrame) {
+          rafId = requestAnimationFrame(updateDepth);
         }
       }
 
       const schedule = () => {
-        if (!raf) {
-          raf = true;
-          requestAnimationFrame(updateDepth);
+        if (!rafId) {
+          rafId = requestAnimationFrame(updateDepth);
         }
       };
 
       const onPointerMove = (e) => {
-        if (reducedMotion || e.pointerType !== 'mouse') return;
+        if (reducedMotion || portraitPhoneQuery.matches || e.pointerType !== 'mouse') return;
         const rect = stage.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-        mouseX = ((e.clientX - rect.left) / rect.width - 0.5) * -1;
-        mouseY = ((e.clientY - rect.top) / rect.height - 0.5) * -1;
+        targetMouseX = ((e.clientX - rect.left) / rect.width - 0.5) * -1;
+        targetMouseY = ((e.clientY - rect.top) / rect.height - 0.5) * -1;
         schedule();
       };
 
       const onPointerLeave = () => {
-        mouseX = 0;
-        mouseY = 0;
+        targetMouseX = 0;
+        targetMouseY = 0;
         schedule();
       };
 
+      const onResize = () => {
+        syncStickyMetrics();
+        schedule();
+      };
+
+      let headerObserver = null;
+      if (headerEl && 'ResizeObserver' in window) {
+        headerObserver = new ResizeObserver(onResize);
+        headerObserver.observe(headerEl);
+      }
+
       window.addEventListener('scroll', schedule, { passive: true });
-      window.addEventListener('resize', schedule, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
+      window.visualViewport?.addEventListener('resize', onResize, { passive: true });
       stage.addEventListener('pointermove', onPointerMove, { passive: true });
       stage.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
       window.__cleanupNbComicHero = () => {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
         window.removeEventListener('scroll', schedule);
-        window.removeEventListener('resize', schedule);
+        window.removeEventListener('resize', onResize);
+        window.visualViewport?.removeEventListener('resize', onResize);
         stage.removeEventListener('pointermove', onPointerMove);
         stage.removeEventListener('pointerleave', onPointerLeave);
+        headerObserver?.disconnect();
       };
 
+      syncStickyMetrics();
       updateDepth();
     }
 
@@ -190,9 +268,10 @@ const firstName = name.split(' ')[0].toUpperCase();
 
   .hero-sticky {
     position: sticky;
-    top: 71px;
-    height: calc(100vh - 71px);
-    min-height: 560px;
+    top: var(--hero-nav-h, 71px);
+    height: calc(100vh - var(--hero-nav-h, 71px));
+    height: calc(100dvh - var(--hero-nav-h, 71px));
+    min-height: 520px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -231,14 +310,22 @@ const firstName = name.split(' ')[0].toUpperCase();
     background: var(--yellow);
   }
 
+  .comic-scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 1;
+  }
+
   .comic-layer {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 44%;
-    transform: translate3d(0, 0, 0) scale(1.06);
+    object-position: center 40%;
+    transform-origin: center center;
+    transform: translate3d(0, 0, 0) scale(1.08);
     will-change: transform;
     pointer-events: none;
     user-select: none;
@@ -253,6 +340,7 @@ const firstName = name.split(' ')[0].toUpperCase();
     position: absolute;
     inset: 0;
     z-index: 5;
+    transform-origin: 18% 22%;
     pointer-events: none;
     will-change: transform;
   }
@@ -261,17 +349,17 @@ const firstName = name.split(' ')[0].toUpperCase();
     max-width: var(--frame-max, 1440px);
     width: 100%;
     margin: 0 auto;
-    padding: clamp(64px, 11vh, 112px) var(--frame-pad, clamp(16px, 3.5vw, 48px)) 0;
+    padding: clamp(54px, 8.2vh, 88px) var(--frame-pad, clamp(16px, 3.5vw, 48px)) 0;
   }
 
   .nb-giant {
     font-family: var(--font-display);
-    font-size: clamp(3.9rem, 10.6vw, 9.8rem);
+    font-size: clamp(3.8rem, 9.4vw, 8.6rem);
     line-height: 0.88;
     letter-spacing: -0.03em;
     text-transform: uppercase;
     color: var(--ink);
-    text-shadow: 6px 6px 0px var(--coral);
+    text-shadow: 5px 5px 0px var(--coral);
     user-select: none;
   }
 
@@ -289,66 +377,84 @@ const firstName = name.split(' ')[0].toUpperCase();
     max-width: var(--frame-max, 1440px);
     width: 100%;
     margin: 0 auto;
-    padding: 0 var(--frame-pad, clamp(16px, 3.5vw, 48px)) 22px;
+    padding: 0 var(--frame-pad, clamp(16px, 3.5vw, 48px)) 14px;
     pointer-events: none;
   }
 
   .nb-dock {
-    background: var(--paper);
+    max-width: 1120px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 3px solid var(--outline);
     border-radius: 10px;
     box-shadow: var(--shadow);
-    padding: 18px 24px;
+    padding: 12px 18px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 14px 24px;
+    gap: 10px 20px;
     flex-wrap: wrap;
     pointer-events: auto;
   }
 
   .dock-copy {
-    max-width: 62ch;
+    flex: 1 1 380px;
+    max-width: 58ch;
   }
 
   .dock-role {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     color: var(--coral);
     text-transform: uppercase;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
 
   .dock-sub {
-    font-size: 15px;
+    font-size: 13.5px;
+    line-height: 1.42;
     color: var(--muted);
   }
 
   .btn-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
+    flex-shrink: 0;
   }
 
-  @media (max-width: 720px) {
+  .btn-row .btn {
+    padding: 0.48rem 0.85rem;
+    font-size: 0.85rem;
+  }
+
+  /* Vertical phone: keep the framed overlay crop, remove scroll depth & parallax */
+  @media (max-width: 720px) and (orientation: portrait) {
     .hero-runway {
-      height: 135vh;
+      height: auto;
     }
 
     .hero-sticky {
-      top: 116px;
-      height: calc(100vh - 116px);
-      height: calc(100dvh - 116px);
-      min-height: 480px;
+      position: relative;
+      top: 0;
+      height: calc(100vh - var(--hero-nav-h, 116px));
+      height: calc(100svh - var(--hero-nav-h, 116px));
+      min-height: 540px;
+      max-height: 820px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .hero-hud-top {
-      padding-top: 12px;
-      padding-bottom: 8px;
+      padding: 8px 12px 4px;
       gap: 6px;
       flex-wrap: nowrap;
-      justify-content: space-between;
+      justify-content: flex-start;
     }
 
     .sticker {
@@ -357,56 +463,77 @@ const firstName = name.split(' ')[0].toUpperCase();
       white-space: nowrap;
     }
 
-    .hero-hud-top .sticker:last-child {
-      font-variant-numeric: tabular-nums;
-      min-width: 118px;
-      text-align: center;
+    .sticker-yellow {
+      display: none;
     }
 
     .comic-layer {
-      object-position: 62% 42%;
+      object-position: 69% 40%;
+      transform: translate3d(0, 0, 0) scale(1.06);
+      will-change: auto;
+    }
+
+    .comic-mid {
+      transform-origin: center top;
+      transform: translate3d(0, 38px, 0) scale(1.07);
+    }
+
+    .comic-fg {
+      transform: translate3d(0, 0, 0) scale(1.08);
+    }
+
+    .h1-text-layer {
+      transform: none;
+      will-change: auto;
     }
 
     .text-frame {
-      padding-top: 56px;
+      padding: 40px 14px 0;
+      text-align: center;
     }
 
     .nb-giant {
-      font-size: clamp(3.3rem, 14.5vw, 4.8rem);
-      text-shadow: 4px 4px 0px var(--coral);
+      font-size: clamp(2.55rem, 12.8vw, 3.65rem);
+      line-height: 0.9;
+      text-shadow: 3px 3px 0px var(--coral);
     }
 
     .hero-hud-bottom {
-      padding-bottom: 18px;
+      padding: 0 12px 10px;
     }
 
     .nb-dock {
-      padding: 14px 16px 18px;
-      gap: 12px;
+      max-width: none;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 10px 12px;
+      gap: 8px;
     }
 
     .dock-role {
-      font-size: 11px;
-      line-height: 1.35;
+      font-size: 10px;
+      line-height: 1.3;
+      margin-bottom: 2px;
     }
 
     .dock-sub {
-      font-size: 14px;
-      line-height: 1.48;
+      font-size: 12.5px;
+      line-height: 1.35;
     }
 
     .btn-row {
       width: 100%;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 6px;
     }
 
     .btn-row .btn {
       width: 100%;
       justify-content: center;
-      padding: 0.54rem 0.65rem;
-      font-size: 0.84rem;
+      padding: 0.42rem 0.5rem;
+      font-size: 0.78rem;
     }
   }
 
