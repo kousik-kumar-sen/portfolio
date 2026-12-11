@@ -1,0 +1,424 @@
+﻿---
+interface Props {
+  name: string;
+  role: string;
+  tagline: string;
+  githubUrl: string;
+  linkedinUrl: string;
+}
+
+const {
+  name,
+  role,
+  tagline,
+  githubUrl,
+  linkedinUrl,
+} = Astro.props;
+
+const firstName = name.split(' ')[0].toUpperCase();
+---
+
+<section id="nb-comic-runway" class="hero-runway" aria-label="Introduction showcase">
+  <div class="hero-sticky" id="nb-comic-stage">
+    <!-- Top Sticker Bar (Aligned to 1440px frame) -->
+    <div class="hero-hud-top">
+      <span class="sticker">2nd-Year B.Tech AEIE &middot; HIT Haldia</span>
+      <span class="sticker sticker-yellow" id="nb-comic-scroll-sticker">SCROLL DEPTH: 0%</span>
+    </div>
+
+    <!-- Layer 1: Rooftop Parapet, Skyline & Yellow Sunbeam -->
+    <img
+      src="/images/hero/bg.webp"
+      alt=""
+      aria-hidden="true"
+      class="comic-layer comic-bg"
+      id="nb-comic-bg"
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+    />
+
+    <!-- Layer 2: Giant KOUSIK Headline Sandwiched Behind Antenna & Workbench -->
+    <div class="h1-text-layer" id="nb-comic-text">
+      <div class="text-frame">
+        <h1 class="nb-giant">{firstName}</h1>
+      </div>
+    </div>
+
+    <!-- Layer 3: Electronics Workbench, Oscilloscope, Laptop, Antenna & Character -->
+    <img
+      src="/images/hero/mid.webp"
+      alt="Illustrated rooftop electronics workbench with oscilloscope, laptop, antenna, and headphones"
+      class="comic-layer comic-mid"
+      id="nb-comic-mid"
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+    />
+
+    <!-- Layer 4: Foreground Clapperboard, Books, Camera, Calipers & Soldering Iron -->
+    <img
+      src="/images/hero/fg.webp"
+      alt=""
+      aria-hidden="true"
+      class="comic-layer comic-fg"
+      id="nb-comic-fg"
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+    />
+
+    <!-- Bottom Clickable Action Dock (Aligned to 1440px frame) -->
+    <div class="hero-hud-bottom">
+      <div class="nb-dock">
+        <div class="dock-copy">
+          <div class="dock-role">{role}</div>
+          <p class="dock-sub">{tagline}</p>
+        </div>
+        <div class="btn-row">
+          <a href="/projects" class="btn btn-primary">Explore Projects &rarr;</a>
+          <a href="/about" class="btn btn-mint">About Me</a>
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="btn btn-yellow">GitHub</a>
+          <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    function initNeoBrutalComicHero() {
+      if (typeof window.__cleanupNbComicHero === 'function') {
+        window.__cleanupNbComicHero();
+        window.__cleanupNbComicHero = null;
+      }
+
+      const runway = document.getElementById('nb-comic-runway');
+      const stage = document.getElementById('nb-comic-stage');
+      if (!runway || !stage) return;
+
+      const sticker = document.getElementById('nb-comic-scroll-sticker');
+      const bg = document.getElementById('nb-comic-bg');
+      const text = document.getElementById('nb-comic-text');
+      const mid = document.getElementById('nb-comic-mid');
+      const fg = document.getElementById('nb-comic-fg');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let scrollProgress = 0;
+      let mouseX = 0;
+      let mouseY = 0;
+      let raf = false;
+
+      function updateDepth() {
+        raf = false;
+        const rect = runway.getBoundingClientRect();
+        const maxScroll = Math.max(1, runway.offsetHeight - window.innerHeight);
+        scrollProgress = Math.min(1, Math.max(0, -rect.top / maxScroll));
+
+        if (sticker) sticker.textContent = `SCROLL DEPTH: ${Math.round(scrollProgress * 100)}%`;
+        if (reducedMotion) return;
+
+        const p = scrollProgress;
+        if (bg) {
+          bg.style.transform = `translate3d(${(mouseX * 6).toFixed(1)}px, ${(p * 18 + mouseY * 6).toFixed(1)}px, 0) scale(1.06)`;
+        }
+        if (text) {
+          text.style.transform = `translate3d(${(mouseX * 14).toFixed(1)}px, ${(p * 105 + mouseY * 12).toFixed(1)}px, 0) scale(${(1 - p * 0.06).toFixed(3)})`;
+        }
+        if (mid) {
+          mid.style.transform = `translate3d(${(mouseX * 18).toFixed(1)}px, ${(-p * 26 + mouseY * 16).toFixed(1)}px, 0) scale(${(1.06 + p * 0.035).toFixed(3)})`;
+        }
+        if (fg) {
+          fg.style.transform = `translate3d(${(mouseX * 28).toFixed(1)}px, ${(-p * 54 + mouseY * 24).toFixed(1)}px, 0) scale(${(1.06 + p * 0.06).toFixed(3)})`;
+        }
+      }
+
+      const schedule = () => {
+        if (!raf) {
+          raf = true;
+          requestAnimationFrame(updateDepth);
+        }
+      };
+
+      const onPointerMove = (e) => {
+        if (reducedMotion || e.pointerType !== 'mouse') return;
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        mouseX = ((e.clientX - rect.left) / rect.width - 0.5) * -1;
+        mouseY = ((e.clientY - rect.top) / rect.height - 0.5) * -1;
+        schedule();
+      };
+
+      const onPointerLeave = () => {
+        mouseX = 0;
+        mouseY = 0;
+        schedule();
+      };
+
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule, { passive: true });
+      stage.addEventListener('pointermove', onPointerMove, { passive: true });
+      stage.addEventListener('pointerleave', onPointerLeave, { passive: true });
+
+      window.__cleanupNbComicHero = () => {
+        window.removeEventListener('scroll', schedule);
+        window.removeEventListener('resize', schedule);
+        stage.removeEventListener('pointermove', onPointerMove);
+        stage.removeEventListener('pointerleave', onPointerLeave);
+      };
+
+      updateDepth();
+    }
+
+    if (!window.__nbComicHeroBound) {
+      window.__nbComicHeroBound = true;
+      document.addEventListener('astro:page-load', initNeoBrutalComicHero);
+    }
+
+    initNeoBrutalComicHero();
+  })();
+</script>
+
+<style>
+  .hero-runway {
+    position: relative;
+    height: 155vh;
+    border-bottom: 3px solid var(--outline);
+    background: var(--stage-bg);
+  }
+
+  .hero-sticky {
+    position: sticky;
+    top: 71px;
+    height: calc(100vh - 71px);
+    min-height: 560px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hero-hud-top {
+    position: relative;
+    z-index: 25;
+    max-width: var(--frame-max, 1440px);
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px var(--frame-pad, clamp(16px, 3.5vw, 48px));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    pointer-events: none;
+  }
+
+  .sticker {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 2px solid var(--outline);
+    border-radius: 5px;
+    background: var(--mint);
+    color: var(--ink);
+    box-shadow: 2px 2px 0px var(--shadow-col);
+  }
+
+  .sticker-yellow {
+    background: var(--yellow);
+  }
+
+  .comic-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 44%;
+    transform: translate3d(0, 0, 0) scale(1.06);
+    will-change: transform;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .comic-bg {
+    z-index: 1;
+  }
+
+  /* Sandwiched between BG (z:1) and MID/FG (z:10/14) */
+  .h1-text-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .text-frame {
+    max-width: var(--frame-max, 1440px);
+    width: 100%;
+    margin: 0 auto;
+    padding: clamp(64px, 11vh, 112px) var(--frame-pad, clamp(16px, 3.5vw, 48px)) 0;
+  }
+
+  .nb-giant {
+    font-family: var(--font-display);
+    font-size: clamp(3.9rem, 10.6vw, 9.8rem);
+    line-height: 0.88;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-shadow: 6px 6px 0px var(--coral);
+    user-select: none;
+  }
+
+  .comic-mid {
+    z-index: 10;
+  }
+
+  .comic-fg {
+    z-index: 14;
+  }
+
+  .hero-hud-bottom {
+    position: relative;
+    z-index: 25;
+    max-width: var(--frame-max, 1440px);
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 var(--frame-pad, clamp(16px, 3.5vw, 48px)) 22px;
+    pointer-events: none;
+  }
+
+  .nb-dock {
+    background: var(--paper);
+    border: 3px solid var(--outline);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px 24px;
+    flex-wrap: wrap;
+    pointer-events: auto;
+  }
+
+  .dock-copy {
+    max-width: 62ch;
+  }
+
+  .dock-role {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--coral);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .dock-sub {
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 720px) {
+    .hero-runway {
+      height: 135vh;
+    }
+
+    .hero-sticky {
+      top: 116px;
+      height: calc(100vh - 116px);
+      height: calc(100dvh - 116px);
+      min-height: 480px;
+    }
+
+    .hero-hud-top {
+      padding-top: 12px;
+      padding-bottom: 8px;
+      gap: 6px;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+    }
+
+    .sticker {
+      font-size: clamp(9px, 2.5vw, 10.5px);
+      padding: 3px 7px;
+      white-space: nowrap;
+    }
+
+    .hero-hud-top .sticker:last-child {
+      font-variant-numeric: tabular-nums;
+      min-width: 118px;
+      text-align: center;
+    }
+
+    .comic-layer {
+      object-position: 62% 42%;
+    }
+
+    .text-frame {
+      padding-top: 56px;
+    }
+
+    .nb-giant {
+      font-size: clamp(3.3rem, 14.5vw, 4.8rem);
+      text-shadow: 4px 4px 0px var(--coral);
+    }
+
+    .hero-hud-bottom {
+      padding-bottom: 18px;
+    }
+
+    .nb-dock {
+      padding: 14px 16px 18px;
+      gap: 12px;
+    }
+
+    .dock-role {
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .dock-sub {
+      font-size: 14px;
+      line-height: 1.48;
+    }
+
+    .btn-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .btn-row .btn {
+      width: 100%;
+      justify-content: center;
+      padding: 0.54rem 0.65rem;
+      font-size: 0.84rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-runway {
+      height: auto;
+    }
+
+    .hero-sticky {
+      position: relative;
+      top: 0;
+      height: 620px;
+    }
+  }
+</style>

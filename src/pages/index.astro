@@ -1,6 +1,6 @@
 ﻿---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import NeoBrutalHero from '../components/NeoBrutalHero.astro';
+import NeoBrutalHeroComic from '../components/NeoBrutalHeroComic.astro';
 import CoverArt from '../components/CoverArt.astro';
 import { getCollection } from 'astro:content';
 import profile from '../data/profile.json';
@@ -39,7 +39,7 @@ const nowUpdated = typeof nowData === 'object' && nowData?.updated ? nowData.upd
 
 <BaseLayout title="Home">
   <!-- Light-Only Neo-Brutalist Desk / Portrait Depth Hero -->
-  <NeoBrutalHero
+  <NeoBrutalHeroComic
     slot="hero"
     name={profile.name}
     role={profile.role}
